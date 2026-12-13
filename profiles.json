@@ -1,0 +1,5773 @@
+[
+  {
+    "id": 0,
+    "name": "Débutant — 0 %",
+    "spec": {
+      "name": "Débutant — 0 %",
+      "eco": 0,
+      "mil": 0,
+      "shards": 500,
+      "origin": "Benchmark 12/12 soir"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 3,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 0,
+      "bonusS": 0,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 0,
+      "bonusCap": 0,
+      "shardBudget": 500,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 0,
+      "defAttack": 0,
+      "atkDefense": 0,
+      "defDefense": 0,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 1,
+    "name": "Intermédiaire — 60 / 20 %",
+    "spec": {
+      "name": "Intermédiaire — 60 / 20 %",
+      "eco": 20,
+      "mil": 60,
+      "shards": 500,
+      "origin": "Benchmark 12/12 soir"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 3,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 20,
+      "bonusS": 20,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 0,
+      "bonusCap": 0,
+      "shardBudget": 500,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 60,
+      "defAttack": 60,
+      "atkDefense": 60,
+      "defDefense": 60,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 2,
+    "name": "Avancé — 200 / 100 %",
+    "spec": {
+      "name": "Avancé — 200 / 100 %",
+      "eco": 100,
+      "mil": 200,
+      "shards": 1000,
+      "origin": "Benchmark 12/12 soir"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 4,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 100,
+      "bonusS": 100,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 0,
+      "bonusCap": 0,
+      "shardBudget": 1000,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 200,
+      "defAttack": 200,
+      "atkDefense": 200,
+      "defDefense": 200,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 3,
+    "name": "Expert — 700 %",
+    "spec": {
+      "name": "Expert — 700 %",
+      "eco": 700,
+      "mil": 700,
+      "shards": 2000,
+      "origin": "Benchmark 12/12 soir"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 7,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 700,
+      "bonusS": 700,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 0,
+      "bonusCap": 0,
+      "shardBudget": 2000,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 700,
+      "defAttack": 700,
+      "atkDefense": 700,
+      "defDefense": 700,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 4,
+    "name": "Dons — 100 % économie",
+    "spec": {
+      "name": "Dons — 100 % économie",
+      "eco": 100,
+      "mil": 0,
+      "shards": 1000,
+      "donation": true,
+      "origin": "Benchmark 12/12 soir"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 4,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 100,
+      "bonusS": 100,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 0,
+      "bonusCap": 0,
+      "shardBudget": 1000,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 0,
+      "defAttack": 0,
+      "atkDefense": 0,
+      "defDefense": 0,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 1,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": false,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 5,
+    "name": "Débutant — 60 / 0 %",
+    "spec": {
+      "name": "Débutant — 60 / 0 %",
+      "eco": 0,
+      "mil": 60,
+      "shards": 500,
+      "origin": "Benchmark 12/12 matin"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 3,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 0,
+      "bonusS": 0,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 0,
+      "bonusCap": 0,
+      "shardBudget": 500,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 60,
+      "defAttack": 60,
+      "atkDefense": 60,
+      "defDefense": 60,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 6,
+    "name": "Intermédiaire — 150 / 100 %",
+    "spec": {
+      "name": "Intermédiaire — 150 / 100 %",
+      "eco": 100,
+      "mil": 150,
+      "shards": 1000,
+      "origin": "Benchmark 12/12 matin"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 4,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 100,
+      "bonusS": 100,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 0,
+      "bonusCap": 0,
+      "shardBudget": 1000,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 150,
+      "defAttack": 150,
+      "atkDefense": 150,
+      "defDefense": 150,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 7,
+    "name": "Profil personnalisé — 5 / 5 %",
+    "spec": {
+      "name": "Profil personnalisé — 5 / 5 %",
+      "eco": 5,
+      "mil": [
+        210,
+        115,
+        315,
+        295
+      ],
+      "shards": 500,
+      "startC": 92500,
+      "startS": 92500,
+      "resources": 30,
+      "units": 15,
+      "resourceIds": [
+        28,
+        27,
+        29
+      ],
+      "origin": "Profil de référence 13/12"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 542500,
+      "supplies": 167500,
+      "alloy": 0,
+      "shards": 3,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 5,
+      "bonusS": 5,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 6,
+      "armyLots": 3,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 0,
+      "bonusCap": 0,
+      "shardBudget": 500,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 210,
+      "defAttack": 115,
+      "atkDefense": 315,
+      "defDefense": 295,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 92500,
+      "startS": 92500,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0,
+      "fixedResourceIds": [
+        28,
+        27,
+        29
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "name": "Gros combattant",
+    "spec": {
+      "name": "Gros combattant",
+      "eco": 0,
+      "mil": [
+        912,
+        631,
+        636,
+        556
+      ],
+      "shards": 1690,
+      "aq": 7000,
+      "startC": 99250,
+      "startS": 99250,
+      "obstacles": 6,
+      "origin": "Benchmark 12/12 matin"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 549250,
+      "supplies": 174250,
+      "alloy": 0,
+      "shards": 6,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 0,
+      "bonusS": 0,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 7000,
+      "bonusCap": 0,
+      "shardBudget": 1690,
+      "obstacleReserve": 340,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 912,
+      "defAttack": 631,
+      "atkDefense": 636,
+      "defDefense": 556,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 99250,
+      "startS": 99250,
+      "obstacleCount": 6,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 9,
+    "name": "Recharge AQ élevée — bons bonus",
+    "spec": {
+      "name": "Recharge AQ élevée — bons bonus",
+      "eco": 300,
+      "mil": 500,
+      "aq": 10000,
+      "shards": 1000,
+      "origin": "Nouveau profil synthétique"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 4,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 300,
+      "bonusS": 300,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 10000,
+      "bonusCap": 0,
+      "shardBudget": 1000,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 500,
+      "defAttack": 500,
+      "atkDefense": 500,
+      "defDefense": 500,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 10,
+    "name": "Recharge AQ élevée — bonus modérés",
+    "spec": {
+      "name": "Recharge AQ élevée — bonus modérés",
+      "eco": 50,
+      "mil": 150,
+      "aq": 10000,
+      "shards": 1000,
+      "origin": "Nouveau profil synthétique"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 4,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 50,
+      "bonusS": 50,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 10000,
+      "bonusCap": 0,
+      "shardBudget": 1000,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 150,
+      "defAttack": 150,
+      "atkDefense": 150,
+      "defDefense": 150,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 11,
+    "name": "Débutant économique",
+    "spec": {
+      "name": "Débutant économique",
+      "bonusC": 20,
+      "bonusS": 40,
+      "aq": 0,
+      "mil": [
+        30,
+        30,
+        30,
+        30
+      ],
+      "shards": 500,
+      "origin": "Extension synthétique 13/12"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 3,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 20,
+      "bonusS": 40,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 0,
+      "bonusCap": 0,
+      "shardBudget": 500,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 30,
+      "defAttack": 30,
+      "atkDefense": 30,
+      "defDefense": 30,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 12,
+    "name": "Petit combattant",
+    "spec": {
+      "name": "Petit combattant",
+      "bonusC": 40,
+      "bonusS": 20,
+      "aq": 1000,
+      "mil": [
+        100,
+        80,
+        100,
+        80
+      ],
+      "shards": 500,
+      "origin": "Extension synthétique 13/12"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 3,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 40,
+      "bonusS": 20,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 1000,
+      "bonusCap": 0,
+      "shardBudget": 500,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 100,
+      "defAttack": 80,
+      "atkDefense": 100,
+      "defDefense": 80,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 13,
+    "name": "Économiste",
+    "spec": {
+      "name": "Économiste",
+      "bonusC": 250,
+      "bonusS": 200,
+      "aq": 1000,
+      "mil": [
+        60,
+        60,
+        60,
+        60
+      ],
+      "shards": 500,
+      "origin": "Extension synthétique 13/12"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 3,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 250,
+      "bonusS": 200,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 1000,
+      "bonusCap": 0,
+      "shardBudget": 500,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 60,
+      "defAttack": 60,
+      "atkDefense": 60,
+      "defDefense": 60,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 14,
+    "name": "Recharge dominante",
+    "spec": {
+      "name": "Recharge dominante",
+      "bonusC": 50,
+      "bonusS": 50,
+      "aq": 7500,
+      "mil": [
+        80,
+        80,
+        80,
+        80
+      ],
+      "shards": 500,
+      "origin": "Extension synthétique 13/12"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 3,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 50,
+      "bonusS": 50,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 7500,
+      "bonusCap": 0,
+      "shardBudget": 500,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 80,
+      "defAttack": 80,
+      "atkDefense": 80,
+      "defDefense": 80,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 15,
+    "name": "Intermédiaire équilibré",
+    "spec": {
+      "name": "Intermédiaire équilibré",
+      "bonusC": 150,
+      "bonusS": 150,
+      "aq": 3750,
+      "mil": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "shards": 500,
+      "origin": "Extension synthétique 13/12"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 3,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 150,
+      "bonusS": 150,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 3750,
+      "bonusCap": 0,
+      "shardBudget": 500,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 150,
+      "defAttack": 150,
+      "atkDefense": 150,
+      "defDefense": 150,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 16,
+    "name": "Militaire avancé",
+    "spec": {
+      "name": "Militaire avancé",
+      "bonusC": 100,
+      "bonusS": 80,
+      "aq": 2500,
+      "mil": [
+        350,
+        300,
+        350,
+        300
+      ],
+      "shards": 500,
+      "origin": "Extension synthétique 13/12"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 3,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 100,
+      "bonusS": 80,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 2500,
+      "bonusCap": 0,
+      "shardBudget": 500,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 350,
+      "defAttack": 300,
+      "atkDefense": 350,
+      "defDefense": 300,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 17,
+    "name": "Économie avancée",
+    "spec": {
+      "name": "Économie avancée",
+      "bonusC": 400,
+      "bonusS": 350,
+      "aq": 5000,
+      "mil": [
+        150,
+        120,
+        150,
+        120
+      ],
+      "shards": 500,
+      "origin": "Extension synthétique 13/12"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 3,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 400,
+      "bonusS": 350,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 5000,
+      "bonusCap": 0,
+      "shardBudget": 500,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 150,
+      "defAttack": 120,
+      "atkDefense": 150,
+      "defDefense": 120,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 18,
+    "name": "Expert AQ",
+    "spec": {
+      "name": "Expert AQ",
+      "bonusC": 200,
+      "bonusS": 250,
+      "aq": 12500,
+      "mil": [
+        300,
+        300,
+        300,
+        300
+      ],
+      "shards": 500,
+      "origin": "Extension synthétique 13/12"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 3,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 200,
+      "bonusS": 250,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 12500,
+      "bonusCap": 0,
+      "shardBudget": 500,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 300,
+      "defAttack": 300,
+      "atkDefense": 300,
+      "defDefense": 300,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 19,
+    "name": "Expert complet",
+    "spec": {
+      "name": "Expert complet",
+      "bonusC": 500,
+      "bonusS": 500,
+      "aq": 10000,
+      "mil": [
+        500,
+        500,
+        500,
+        500
+      ],
+      "shards": 500,
+      "origin": "Extension synthétique 13/12"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 3,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 500,
+      "bonusS": 500,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 10000,
+      "bonusCap": 0,
+      "shardBudget": 500,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 500,
+      "defAttack": 500,
+      "atkDefense": 500,
+      "defDefense": 500,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  },
+  {
+    "id": 20,
+    "name": "Très gros joueur",
+    "spec": {
+      "name": "Très gros joueur",
+      "bonusC": 700,
+      "bonusS": 700,
+      "aq": 17500,
+      "mil": [
+        700,
+        600,
+        700,
+        600
+      ],
+      "shards": 500,
+      "origin": "Extension synthétique 13/12"
+    },
+    "p": {
+      "hours": 263.98333333333335,
+      "interval": 12,
+      "eveningGap": 12,
+      "startTime": "08:00",
+      "eveningTime": "20:00",
+      "coins": 450000,
+      "supplies": 75000,
+      "alloy": 0,
+      "shards": 3,
+      "maxGoods": 11,
+      "weightC": 1,
+      "weightS": 1,
+      "weightA": 1,
+      "mode": "evolve",
+      "liquidate": false,
+      "phaseWeights": [
+        [
+          1,
+          1,
+          3
+        ],
+        [
+          1,
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "hallX": 0,
+      "hallY": 0,
+      "hallW": 6,
+      "hallH": 7,
+      "mobileHall": true,
+      "extraVisit": false,
+      "bonusMode": "add",
+      "alloyRoundFrom": 0,
+      "hc": 50000,
+      "hs": 50000,
+      "ha": 15,
+      "refundAlloy": true,
+      "trials": 24,
+      "fixed": true,
+      "qaInitial": 100000,
+      "qaCap": 200000,
+      "qaRate": 5000,
+      "qaReserve": 0,
+      "combatCost": 3500,
+      "travelDaily": 1000,
+      "bonusC": 700,
+      "bonusS": 700,
+      "bonusCFlat": 0,
+      "bonusSFlat": 0,
+      "resourceLots": 0,
+      "armyLots": 0,
+      "stockR3": 20,
+      "stockR4": 20,
+      "bonusAQ": 17500,
+      "bonusCap": 0,
+      "shardBudget": 500,
+      "obstacleReserve": 35,
+      "stockR0": 20,
+      "stockR1": 20,
+      "stockR2": 20,
+      "army0": 8,
+      "army1": 8,
+      "army2": 8,
+      "army3": 8,
+      "army4": 8,
+      "army5": 0,
+      "army6": 0,
+      "winRateT3": 100,
+      "lossT3": 0.35,
+      "canonBuildHours": 10,
+      "atkAttack": 700,
+      "defAttack": 600,
+      "atkDefense": 700,
+      "defDefense": 600,
+      "winRateT2": 100,
+      "pointsWin": 10,
+      "winRate": 100,
+      "lossT1": 0.6,
+      "lossT2": 0.35,
+      "qaWeight": 1.5,
+      "armyReserve": 8,
+      "intermediate": 1,
+      "temporary": 1,
+      "lossFreeHours": 24,
+      "reserveSafety": 1.25,
+      "startC": 0,
+      "startS": 0,
+      "obstacleCount": 2,
+      "tiles": [
+        [
+          12,
+          0
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          16
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          20
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          12,
+          20
+        ],
+        [
+          16,
+          20
+        ],
+        [
+          20,
+          0
+        ],
+        [
+          20,
+          4
+        ],
+        [
+          20,
+          8
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          20,
+          16
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          24,
+          8
+        ],
+        [
+          24,
+          12
+        ],
+        [
+          24,
+          16
+        ]
+      ],
+      "strategyMode": 0,
+      "donationGoodsEnabled": 1,
+      "donationCurrencyCosts": [
+        8200,
+        8200,
+        16400,
+        16400,
+        24600,
+        24600,
+        32800,
+        41000,
+        49200,
+        114800,
+        114800,
+        114800
+      ],
+      "donationGoodsCosts": [
+        2,
+        2,
+        4,
+        4,
+        6,
+        6,
+        8,
+        10,
+        12,
+        14,
+        14,
+        14
+      ],
+      "donationSeed": 1,
+      "donationPattern": "",
+      "donationGoodsPattern": "",
+      "manualVictory": 0,
+      "humanAQFrom": 0,
+      "noSaturation": true,
+      "expRatio": 1,
+      "expRecruit": 1,
+      "deepTrials": 0
+    }
+  }
+]
