@@ -1,0 +1,57 @@
+name: IQ benchmark — 210000 simulations
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/benchmark.yml']
+  workflow_dispatch:
+    inputs:
+      simulations:
+        description: Simulations de recherche par profil et moteur
+        type: number
+        default: 5000
+        required: true
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        arm: [public, v2]
+        profile: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Exécuter le benchmark
+        env:
+          ARM: ${{ matrix.arm }}
+          PROFILE: ${{ matrix.profile }}
+          SIMULATIONS: ${{ inputs.simulations || 5000 }}
+        run: node --max-old-space-size=4096 runner.cjs "$ARM" "$PROFILE" "$SIMULATIONS"
+      - name: Sauvegarder les résultats et le checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iq-${{ matrix.arm }}-${{ matrix.profile }}
+          path: results/${{ matrix.arm }}-${{ matrix.profile }}/
+          retention-days: 30
+  summary:
+    needs: benchmark
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: iq-*
+          path: output
+      - run: node aggregate.cjs output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iq-comparatif
+          path: comparatif.json
