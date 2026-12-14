@@ -1,0 +1,134 @@
+name: IQ V3 — Planification mathématique
+on:
+  push:
+    branches: [v3-math-planner]
+    paths: ['.github/workflows/benchmark-v3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        profile: [6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Installer le solveur HiGHS
+        run: python -m pip install "numpy==2.2.6" "scipy==1.15.3"
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-v2adaptive-${{ matrix.profile }}
+          run-id: 49256489831
+          github-token: ${{ github.token }}
+          path: seeds/adaptive
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-public-${{ matrix.profile }}
+          run-id: 49168965794
+          github-token: ${{ github.token }}
+          path: seeds/public
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-v2-${{ matrix.profile }}
+          run-id: 49168965794
+          github-token: ${{ github.token }}
+          path: seeds/v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-v2aq-${{ matrix.profile }}
+          run-id: 49237363432
+          github-token: ${{ github.token }}
+          path: seeds/aq
+      - name: Vérifier le code et exécuter deux modèles
+        run: |
+          node --check experimental.cjs
+          node --check v3-runner.cjs
+          python -m py_compile v3-planner.py
+          node --max-old-space-size=4096 v3-runner.cjs 6 smoke
+          node -e "const x=require('./results/v3-6/summary.json');if(x.solverModels!==2||!x.solverFeasible||!x.attempts||!x.final||x.final.points<x.baseline)throw Error('Le pont solveur/simulateur n’a pas proposé de parcours');"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iq-v3-smoke
+          path: results/v3-6/
+          retention-days: 30
+  benchmark:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        profile: [0, 6, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Installer le solveur HiGHS
+        run: python -m pip install "numpy==2.2.6" "scipy==1.15.3"
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-v2adaptive-${{ matrix.profile }}
+          run-id: 49256489831
+          github-token: ${{ github.token }}
+          path: seeds/adaptive
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-public-${{ matrix.profile }}
+          run-id: 49168965794
+          github-token: ${{ github.token }}
+          path: seeds/public
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-v2-${{ matrix.profile }}
+          run-id: 49168965794
+          github-token: ${{ github.token }}
+          path: seeds/v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-v2aq-${{ matrix.profile }}
+          run-id: 49237363432
+          github-token: ${{ github.token }}
+          path: seeds/aq
+      - name: Optimiser les constructions et rejouer les stratégies
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: node --max-old-space-size=4096 v3-runner.cjs "$PROFILE" full
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iq-v3-${{ matrix.profile }}
+          path: results/v3-${{ matrix.profile }}/
+          retention-days: 30
+  summary:
+    needs: benchmark
+    if: always() && needs.benchmark.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: iq-v3-*
+          path: output
+      - name: Comparer les résultats
+        run: |
+          node -e "const fs=require('fs');const rows=[0,6,3].map(id=>{try{const x=require('./output/iq-v3-'+id+'/summary.json');return {id,profile:x.profile,reference:x.baseline,adaptive:x.adaptive,final:x.final.points,gain:x.improvement,models:x.solverModels,feasible:x.solverFeasible,replays:x.attempts,improvements:x.accepted,source:x.selectedSource,errors:x.errors};}catch(e){return {id,error:e.message};}});fs.writeFileSync('comparatif-v3.json',JSON.stringify(rows,null,2));console.log(JSON.stringify(rows,null,2));if(rows.some(r=>r.error))process.exitCode=1;"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iq-comparatif-v3
+          path: comparatif-v3.json
+          retention-days: 30
