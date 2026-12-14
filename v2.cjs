@@ -141,3 +141,87 @@ async function iqV2Smoke(){
  const audited=await iqV2Finalize(p,base,0);test("Audits sans régression",()=>iqV2Validate(p,audited.r)&&audited.r.quantum.points>=base.r.quantum.points);
  return {results,score:base.r.quantum.points,audit:audited.audit};
 }
+
+
+/* Search the date AND the shape of the economic-to-AQ transition.
+ * All choices are judged by the final IQ of a complete replay. */
+function iqAQTransitionPolicy(p,seed,start,mode,options={}){
+ const root=JSON.parse(JSON.stringify(seed));
+ // These operations are tied to the old layout; the original guide remains a candidate.
+ for(const k of ['projects','endSwaps','postRules','conservationRules','conservationHarvest','simplifyVisits','skipShortVisits'])delete root[k];
+ const patterns={
+  progressive:{passes:[1,2,4,6,8,12],lockAt:null},
+  aggressive:{passes:[12],lockAt:0},
+  hybrid:{passes:[2,4,8,12],lockAt:3},
+  flexible:{passes:[12],lockAt:null}
+ };
+ const pattern=patterns[mode];if(!pattern)throw Error('Mode de conversion inconnu');
+ root.aqTransition={start,mode,...pattern,resourceCap:options.resourceCap??p.maxGoods};
+ root.massAQ={...globalDefaultMass(p,start),...(root.massAQ||{}),start,batch:options.batch??24,skipNormal:false,
+  reserve:options.reserve??1,extensionCash:options.extensionCash??150000,cashMin:options.cashMin??100000,
+  t3Only:options.t3Only??false,lookAhead:{strength:options.strength??1,horizon:options.horizon??4,buffer:options.buffer??250000}};
+ root.freeSearch=true;
+ if(options.forecast&&!root.milForecast)root.milForecast={start:Math.max(0,start-24),reserve:1,weight:.8};
+ if(options.shardExt!=null){
+  root.shardPlan={...(root.shardPlan||{}),ext:options.shardExt,mode:2,joint:true,order:31,start:Math.min(start,48),until:p.hours,day1:1,day3:1,totalFraction:1,price:.0005,future:.75,chain:true,repeat:true,noT2:true,alloyWeight:2};
+ }
+ return root;
+}
+async function iqV2AQSearch(p,original,{extraPolicies=[],maxDates=Infinity,refine=true,progress=()=>{},stop=()=>false}={}){
+ if(Number(p.strategyMode)===1||original.branch?.length||original.historyLockFrom>0||original.visualPlacement)
+  return {best:original,attempts:0,valid:0,rows:[],reason:'Parcours non militaire ou historique verrouillé'};
+ let best=original,attempts=0,valid=0,rows=[],raw=[],seen=new Set(),validated=new Set();
+ const roots=[original.basePol||original.pol,...extraPolicies];
+ const allDates=mainSchedule(p).filter(t=>t<p.hours-12);
+ const dates=allDates.length<=maxDates?allDates:allDates.filter((_,i)=>i===0||i===allDates.length-1||i%Math.ceil(allDates.length/Math.max(1,maxDates-2))===0);
+ function summary(r){return {score:r.quantum.points,generated:r.quantum.generated,wins:r.quantum.wins,fights:r.quantum.fights,losses:r.quantum.losses,ext:r.ext,stock:r.stock,shards:r.shardSpend?.remaining};}
+ async function evaluate(rootIndex,start,mode,options={}){
+  if(stop())return;
+  const pol=iqAQTransitionPolicy(p,roots[rootIndex],start,mode,options),key=JSON.stringify(pol);
+  if(seen.has(key))return;seen.add(key);attempts++;
+  const row={rootIndex,start,mode,options};
+  try{
+   const r=sim(p,pol,false);if(!validOutcome(r))throw Error('Parcours invalide');
+   Object.assign(row,summary(r),{valid:true});valid++;raw.push({row,pol,key});
+  }catch(e){row.valid=false;row.error=String(e.message||e).slice(0,200);}
+  rows.push(row);
+  if(attempts%8===0)await progress({stage:'aq-search',attempts,valid,best:best.quantum.points,rawBest:raw.reduce((n,x)=>Math.max(n,x.row.score),0)});
+ }
+ // Full timing sweep on the actual schedule; no fixed day.
+ for(let rootIndex=0;rootIndex<roots.length&&!stop();rootIndex++){
+  for(const start of dates)for(const mode of ['progressive','aggressive','hybrid','flexible'])await evaluate(rootIndex,start,mode);
+ }
+ // Retain distinct timing/pace families and refine their funding and extension choices.
+ const rank=(a,b)=>b.row.score-a.row.score||(b.row.shards??0)-(a.row.shards??0);
+ raw.sort(rank);
+ if(refine&&!stop()){
+  const familyBest=[...new Set(raw.map(x=>x.row.rootIndex+'|'+x.row.mode))].map(k=>raw.find(x=>x.row.rootIndex+'|'+x.row.mode===k));
+  const seeds=[...new Set([...raw.slice(0,6),...familyBest])];
+  for(const {row} of seeds){
+   if(stop())break;const {rootIndex,start,mode}=row,root=roots[rootIndex];
+   const ext=root.shardPlan?.ext??Math.min(p.shards,affordableShards(p));
+   for(const options of [
+    {reserve:.7,buffer:0,extensionCash:0},
+    {reserve:1.2,buffer:750000,strength:2},
+    {forecast:true,buffer:0,extensionCash:0},
+    {t3Only:true,batch:32,buffer:0},
+    {resourceCap:Math.max(0,p.maxGoods-2),extensionCash:0},
+    ...(ext>0?[{shardExt:ext-1,buffer:0,extensionCash:0},{shardExt:Math.max(0,ext-2),resourceCap:Math.max(0,p.maxGoods-2),buffer:0,extensionCash:0}]:[])
+   ])await evaluate(rootIndex,start,mode,options);
+  }
+ }
+ raw.sort(rank);
+ const pool=[...new Set([...raw.slice(0,18),...['progressive','aggressive','hybrid','flexible'].map(m=>raw.find(x=>x.row.mode===m)).filter(Boolean)])];
+ let selected=null,detailValid=0;
+ for(const x of pool){
+  if(stop())break;if(x.row.score<best.quantum.points)continue;
+  try{
+   const d=iqV2Result(p,x.pol,true).r;detailValid++;
+   const restored=iqImportSavedResult(iqExportSavedResult(d));iqV2Validate(p,restored);
+   x.row.certifiedScore=d.quantum.points;
+   if(d.quantum.points>=best.quantum.points&&iqV2Compare({r:d},{r:best},p)<0){best=d;selected=x.row;}
+  }catch(e){x.row.detailError=String(e.message||e).slice(0,200);}
+  await progress({stage:'aq-certify',attempts,valid,detailValid,best:best.quantum.points});
+ }
+ return {best,attempts,valid,detailValid,selected,rows,baseline:summary(original),final:summary(best)};
+}
