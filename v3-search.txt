@@ -4,8 +4,9 @@ return async function runV3(p,seeds,solver,{smoke=false,rounds=5,width=3,seconds
  const metrics=r=>({points:r.quantum.points,generated:r.quantum.generated,fights:r.quantum.fights,wins:r.quantum.wins,losses:r.quantum.losses,stock:r.stock,ext:r.ext,shardSpend:r.shardSpend});
  const copy=x=>JSON.parse(JSON.stringify(x));
  function validate(r){if(!validOutcome(r)||!r.history?.length||!r.history.every((h,i)=>hallGeometryValid(h,p)&&hallGeometryValid(h.beforePlan,p)&&iqCityBoundary(r,i)))throw Error('Parcours non validé');const restored=iqImportSavedResult(iqExportSavedResult(r));iqValidateSavedResult(p,restored,{base:rootOf(r),branch:r.branch,step:r.history[0].t});return r;}
- const build=B.filter(b=>['H','P','C'].includes(b.type)).map(b=>({id:b.id,name:b.name,area:b.area,pop:b.pop,happy:b.e,tier:b.tier,cost:b.cost,qa:b.qa,prod:[b.pc,b.ps,b.pa],build:buildHours(b.id,p)}));
- const ids=new Map(build.map((b,i)=>[b.id,i])),errors={},journal=[],references=[],archive=[],seen=new Set();let best=null,attempts=0,proposals=0,accepted=0,solverModels=0,solverFeasible=0,openingTrials=0,localTrials=0;
+ const allowedDecor=fixedDecorIds(p);
+ const build=B.filter(b=>['H','P','C'].includes(b.type)||allowedDecor.includes(b.id)).map(b=>({id:b.id,name:b.name,area:b.area,pop:b.pop,happy:b.e,tier:b.tier,cost:b.cost,qa:b.qa,prod:[b.pc,b.ps,b.pa],build:buildHours(b.id,p)}));
+ const ids=new Map(build.map((b,i)=>[b.id,i])),errors={},journal=[],references=[],archive=[],seen=new Set();let best=null,attempts=0,proposals=0,accepted=0,solverModels=0,solverFeasible=0,openingTrials=0,localTrials=0,prechecked=0,preRejected=0,validReplays=0,probeFailures=0;
  const fail=e=>{let k=String(e?.message||e).slice(0,240);errors[k]=(errors[k]||0)+1;};
  function retain(r,label){const signature=signature14(r)+'|'+r.quantum.points+'|'+r.shardSpend.remaining;const i=archive.findIndex(a=>a.signature===signature);let v={r,label,signature};if(i<0)archive.push(v);else if(cmp(r,archive[i].r)<0)archive[i]=v;archive.sort((a,b)=>cmp(a.r,b.r));archive.length=Math.min(width,archive.length);}
  function keep(r,label){retain(r,label);if(!best||cmp(r,best)<0){const prev=best?.quantum.points??null;best=r;return {prev,score:r.quantum.points};}return null;}
@@ -16,8 +17,8 @@ return async function runV3(p,seeds,solver,{smoke=false,rounds=5,width=3,seconds
   const main=r.history.filter(h=>h.main&&h.t<p.hours-1e-8),maxArea=150+16*Math.min((p.tiles||tiles).length,p.maxGoods+Math.min(p.shards,affordableShards(p)));
   const baseExt=SHARD_TOTAL.indexOf(main[0].shardSpend.extensions),delta=openingExt===null?0:openingExt-baseExt;
   return main.map((h,i)=>{
-   const n=build.map(()=>0),sell=build.map(()=>0),st=stat(h.layout,p,h.clock,true);let fixedArea=0,fixedFree=0,fixedHappy=0;
-   for(const o of h.layout){const b=B[o.id];if(ids.has(o.id)){let j=ids.get(o.id);n[j]++;if(o.active<=h.clock+1e-8&&!o.reserve)sell[j]++;}else{fixedArea+=b.area;fixedFree+=b.pop;fixedHappy+=b.e;}}
+   const n=build.map(()=>0),sell=build.map(()=>0),st=stat(h.layout,p,h.clock,true);let fixedArea=0,fixedFree=0,fixedHappy=0,fixedPop=0;
+   for(const o of h.layout){const b=B[o.id];if(ids.has(o.id)){let j=ids.get(o.id);n[j]++;if(o.active<=h.clock+1e-8&&!o.reserve)sell[j]++;}else{fixedArea+=b.area;fixedFree+=b.pop;fixedHappy+=b.e;fixedPop+=Math.max(0,b.pop);}}
    const prev=main[i-1],prevq=prev?.quantum||{},rc=Math.max(0,(h.quantum.recruitC||0)-(prevq.recruitC||0)),rs=Math.max(0,(h.quantum.recruitS||0)-(prevq.recruitS||0));
    let es=[rc,rs,0];
    if(prev){const used=RESOURCE_TOTAL[h.goods||0]-RESOURCE_TOTAL[prev.goods||0];es[0]+=Math.max(0,used)*3500;es[1]+=Math.max(0,used)*2800;}
@@ -26,17 +27,71 @@ return async function runV3(p,seeds,solver,{smoke=false,rounds=5,width=3,seconds
    for(const v of between)for(const e of v.transactions||[]){const b=B[e.id];if(ids.has(e.id)||!b)continue;for(let j=0;j<3;j++)es[j]+=e.verb==='buy'?b.cost[j]:e.verb==='sell'?-Math.floor(b.cost[j]*.25):0;}
    es=es.map(x=>Math.max(0,x));
    const reserved=h.layout.reduce((a,o)=>a.map((x,j)=>x+(o.reserve?.[j]||0)),[0,0,0]);
-   const common={t:h.t,counts:n,sellable:sell,stock:h.stock.map((x,j)=>Math.max(0,x-reserved[j])),area:Math.min(maxArea,150+16*Math.max(0,h.ext+delta)),fixedArea,fixedFree,fixedHappy,free:st.free,ratio:st.ratio,prod:st.prod,multipliers:[st.multC,st.multS,st.f],externalSpend:es};
-   if(openingExt!==null&&i===0)return {...common,counts:n.map(()=>0),sellable:sell.map(()=>0),stock:[p.coins,p.supplies,p.alloy],area:150+16*openingExt,fixedArea:0,fixedFree:0,fixedHappy:0,free:0,ratio:Math.max(1.41,Math.min(2,st.ratio)),externalSpend:[0,0,0]};
+   const common={t:h.t,counts:n,sellable:sell,stock:h.stock.map((x,j)=>Math.max(0,x-reserved[j])),area:Math.min(maxArea,150+16*Math.max(0,h.ext+delta)),fixedArea,fixedFree,fixedHappy,fixedPop,free:st.free,ratio:st.ratio,prod:st.prod,multipliers:[st.multC,st.multS,st.f],externalSpend:es};
+   if(openingExt!==null&&i===0)return {...common,counts:n.map(()=>0),sellable:sell.map(()=>0),stock:[p.coins,p.supplies,p.alloy],area:150+16*openingExt,fixedArea:0,fixedFree:0,fixedHappy:0,fixedPop:0,blockedIds:allowedDecor,free:0,ratio:Math.max(1.41,Math.min(2,st.ratio)),externalSpend:[0,0,0]};
    return common;
   });
  };
  const request=(r,tasks,ext=null)=>({profile:p,buildings:build,rows:snap(r,ext),hall:[p.hc+p.bonusCFlat,p.hs+p.bonusSFlat,p.ha],tasks,seconds});
- const progress=()=>({baseline:baseline.points,best:best.quantum.points,attempts,accepted,proposals,solverModels,solverFeasible,openingTrials,localTrials,errors});
+
+ // Capture the exact state after normal actions and any previously committed deferred projects.
+ // This is the same execution boundary at which a new mathematical project is applied.
+ function replay(parent,root,t,probe=null){
+  let resume=p,k=0;const branch=parent.branch||[];
+  if(t>1e-8){k=parent.history.findIndex(h=>Math.abs(h.t-t)<1e-7);if(k<1)throw Error('Connexion V3 absente');resume=iqResumeProfile(p,parent,t,null,true);}
+  try{
+   iqV2Deep=true;iqV2ExactCalls=0;iqV2ExactHits=0;iqV2LastVisit=null;iqV2VisitCalls=0;iqSpatialCache.clear();iqV31Probe=probe;
+   const x=sim({...resume,_spatialBudget:{remaining:96,hits:0}},root,true,branch);
+   return {x,k};
+  }finally{iqV31Probe=null;iqV2Deep=false;}
+ }
+ function liveRequest(parent,start){
+  const rows=snap(parent),t=rows[start].t,stop=new Error('V31_PROBE_COMPLETE');let state=null,check=null;
+  try{replay(parent,rootOf(parent),t,(ctx,fn)=>{if(Math.abs(ctx.t-t)<1e-7){state=ctx;check=fn;throw stop;}});}catch(e){if(e!==stop){probeFailures++;fail(e);return null;}}
+  if(!state||!check){probeFailures++;fail('Frontière de décision non atteinte');return null;}
+  const n=build.map(()=>0),sell=build.map(()=>0);let fixedArea=0,fixedFree=0,fixedHappy=0,fixedPop=0;
+  const saleSet=new Set(state.saleIds),st=state.stats,full=state.full;
+  for(const o of state.layout){
+   const b=B[o.id];
+   if(ids.has(o.id)){let j=ids.get(o.id);n[j]++;if(saleSet.has(o.uid))sell[j]++;}
+   else{fixedArea+=b.area;fixedFree+=b.pop;fixedHappy+=b.e;fixedPop+=Math.max(0,b.pop);}
+  }
+  rows[start]={...rows[start],counts:n,sellable:sell,stock:state.stock.map((x,j)=>Math.max(0,x-state.reserved[j])),area:150+16*state.ext,fixedArea,fixedFree,fixedHappy,fixedPop,free:st.free,ratio:full.ratio,prod:st.prod,multipliers:[st.multC,st.multS,st.f],blockedIds:state.blockedIds,shards:state.shards};
+  return {rows,check,state};
+ }
+ function openingCheck(parent,ext,project){
+  if(project.remove.length)return {ok:false,reason:'vente initiale'};
+  const list=[];let uid=1;
+  for(const [id,n] of project.add){const b=B[id];if(!b||!['H','P','C'].includes(b.type)||!Number.isInteger(n)||n<1||n>40)return {ok:false,reason:'construction initiale'};for(let j=0;j<n;j++)list.push({id,uid:uid++,active:b.tier===1&&b.qa===0?0:buildHours(id,p)/p.interval});}
+  const cost=list.reduce((a,o)=>a.map((x,j)=>x+B[o.id].cost[j]),[0,0,0]);
+  if(cost.some((x,j)=>x>[p.coins,p.supplies,p.alloy][j]+1e-7))return {ok:false,reason:'stock initial'};
+  if(stat(list,p).free<0||stat(list,p,0,true).free<0)return {ok:false,reason:'population initiale'};
+  const root=rootOf(parent),profile={...p,mobileHall:!root.anchorHall&&p.mobileHall,_deepPack:true,_spatialBudget:{remaining:96,hits:0}};
+  if(!pack(list,ext,profile,false))return {ok:false,reason:'géométrie initiale'};
+  return {ok:true};
+ }
+ const projection=pr=>[...pr.remove.map(([id,n])=>[id,-n]),...pr.add];
+ // On a refused layout, generate a different integer solution with a no-good cut.
+ function solveChecked(parent,req,check,openingExt=null){
+  for(const task0 of req.tasks){
+   let task={...task0,excluded:[]};
+   for(let retry=0;retry<(smoke?2:3);retry++){
+    solverModels++;
+    const z=solver({...req,tasks:[task]})[0];if(!z?.project){if(z?.error)fail(z.error);break;}
+    solverFeasible++;
+    const pr=z.project;if(!pr.remove.length&&!pr.add.length)break;
+    prechecked++;const test=check(pr);
+    if(test.ok){z.preflight=test;evaluate(parent,z,openingExt);break;}
+    preRejected++;fail('Prévalidation : '+test.reason);
+    journal.push({stage:'preflight',t:pr.t,mode:z.mode,project:pr,reason:test.reason});
+    task={...task,excluded:[...task.excluded,projection(pr)],spaceBuffer:test.reason.includes('géométrie')?Math.max(task.spaceBuffer||0,4*(retry+1)):task.spaceBuffer||0};
+   }
+  }
+ }
+ const progress=()=>({baseline:baseline.points,best:best.quantum.points,attempts,accepted,proposals,solverModels,solverFeasible,openingTrials,localTrials,prechecked,preRejected,validReplays,probeFailures,errors});
  const checkpoint=()=>save('progress.json',{...progress(),references,journal});
  function evaluate(parent,proposal,openingExt=null){
   if(!proposal.project){if(proposal.error)fail(proposal.error);return;}
-  solverFeasible++;
   const pr=proposal.project;if(!pr.remove.length&&!pr.add.length)return;
   proposals++;
   const root=copy(rootOf(parent)),opening=openingExt!==null;
@@ -45,20 +100,12 @@ return async function runV3(p,seeds,solver,{smoke=false,rounds=5,width=3,seconds
    root.v3Opening=pr.add;root.shardPlan={...(root.shardPlan||{}),ext:openingExt,mode:root.shardPlan?.mode??0};delete root.openingLegacy;
   }else root.projects=[...(root.projects||[]),pr].sort((a,b)=>a.t-b.t);
   const key=JSON.stringify([opening,root,opening?null:parent.quantum.points]);if(seen.has(key))return;seen.add(key);attempts++;if(opening)openingTrials++;else localTrials++;
-  const event={round:proposal.round??-1,source:parent.quantum.points,t:pr.t,mode:proposal.mode,horizon:proposal.horizon,openingExt,project:pr,solverStatus:proposal.status,solverGap:proposal.gap,forecast:proposal.forecast,score:null,accepted:false};
+  const event={round:proposal.round??-1,source:parent.quantum.points,t:pr.t,mode:proposal.mode,horizon:proposal.horizon,openingExt,project:pr,solverStatus:proposal.status,solverGap:proposal.gap,forecast:proposal.forecast,score:null,accepted:false,preflight:proposal.preflight};
   try{
-   let resume=p,k=0;const branch=parent.branch||[];
-   if(!opening&&pr.t>1e-8){
-    k=parent.history.findIndex(h=>Math.abs(h.t-pr.t)<1e-7);
-    if(k<1)throw Error('Connexion V3 absente');
-    resume=iqResumeProfile(p,parent,pr.t,null,true);
-   }
-   // Every candidate is replayed with real transactions, collection, combat and placement.
-   // Preserve the past exactly when resuming an existing guide.
-   let x;try{iqV2Deep=true;iqV2ExactCalls=0;iqV2ExactHits=0;iqV2LastVisit=null;iqV2VisitCalls=0;iqSpatialCache.clear();x=sim({...resume,_spatialBudget:{remaining:96,hits:0}},root,true,branch);}finally{iqV2Deep=false;}
+   const {x,k}=replay(parent,root,opening?0:pr.t);
    validate(x);
    if(k&&JSON.stringify(x.history.slice(0,k))!==JSON.stringify(parent.history.slice(0,k)))throw Error('V3 : préfixe du guide modifié');
-   event.score=x.quantum.points;event.metrics=metrics(x);
+   validReplays++;event.score=x.quantum.points;event.metrics=metrics(x);
    // Keep near-best diverse guides for another optimization pass, but do not
    // lose the best legal strategy ever found.
    if(x.quantum.points>=best.quantum.points*.985){
@@ -75,8 +122,7 @@ return async function runV3(p,seeds,solver,{smoke=false,rounds=5,width=3,seconds
  const extOptions=smoke?[Math.max(0,initial)]:[...new Set([maxExt,Math.max(0,maxExt-1),Math.max(0,maxExt-2),Math.max(0,initial)])];
  for(const ext of extOptions){
   const tasks=(smoke?[['balanced',4]]:[['balanced',6],['economy',8],['supplies',6],['aq',22]]).map(([mode,horizon])=>({start:0,horizon,mode,opening:true}));
-  const req=request(openingParent,tasks,ext);solverModels+=tasks.length;
-  for(const z of solver(req))evaluate(openingParent,z,ext);
+  const req=request(openingParent,tasks,ext);solveChecked(openingParent,req,pr=>openingCheck(openingParent,ext,pr),ext);
   checkpoint();
  }
  for(let round=0;round<rounds;round++){
@@ -84,8 +130,7 @@ return async function runV3(p,seeds,solver,{smoke=false,rounds=5,width=3,seconds
   for(const entry of parents){
    const rows=snap(entry.r),last=rows.length-1,indices=smoke?[Math.min(4,last)]:[...new Set([1+round%3,4+round%3,7+round%3,10+round%3,13+round%3,Math.max(1,last-3-round%3)].filter(i=>i<=last))];
    const tasks=indices.flatMap((start,i)=>smoke?[{start,horizon:3,mode:'balanced'}]:[{start,horizon:4+round%3,mode:['economy','balanced','supplies','aq'][(i+round)%4]},{start,horizon:rows.length-start,mode:i%2?'aq':'balanced'}]);
-   solverModels+=tasks.length;
-   for(const z of solver(request(entry.r,tasks))){z.round=round;evaluate(entry.r,z);}
+   for(const start of indices){const live=liveRequest(entry.r,start);if(!live)continue;const req={...request(entry.r,tasks.filter(x=>x.start===start)),rows:live.rows};solveChecked(entry.r,req,live.check);}
    checkpoint();
   }
   notify({stage:'round',round,...progress(),delta:best.quantum.points-before});
