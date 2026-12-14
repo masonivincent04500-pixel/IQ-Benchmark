@@ -68,7 +68,7 @@ jobs:
           path: seeds/all
       - uses: actions/download-artifact@v4
         with:
-          name: iq-v31-${{ matrix.profile }}
+          name: iq-v3-${{ matrix.profile }}
           run-id: 49274020463
           github-token: ${{ github.token }}
           path: seeds/v3
@@ -148,7 +148,7 @@ jobs:
           path: seeds/all
       - uses: actions/download-artifact@v4
         with:
-          name: iq-v31-${{ matrix.profile }}
+          name: iq-v3-${{ matrix.profile }}
           run-id: 49274020463
           github-token: ${{ github.token }}
           path: seeds/v3
