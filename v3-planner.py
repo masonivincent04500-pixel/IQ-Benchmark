@@ -48,11 +48,11 @@ def propose(req,task):
  # Values below are a ranking heuristic. Never use as a certified IQ bound.
  n=[];buy=[];sell=[];stock=[]
  for t,r in enumerate(remain):
-  dt=min(12,max(0,p['hours']-r['t']));future=p['hours']-r['t'];cap=max(0,r['area']-r['fixedArea'])
+  dt=min(12,max(0,p['hours']-r['t']));future=p['hours']-r['t'];cap=max(0,r['area']-r['fixedArea']-(task.get('spaceBuffer',0) if t==0 else 0))
   maxn=[int(cap//a) for a in area]
-  discrete=(t==0 or task.get('allInteger',False))
+  discrete=(t==0 or task.get('allInteger',True))
   n.append([m.var(maxn[b],obj=-aqw*B[b]['qa']*dt/3500,integer=discrete) for b in range(K)])
-  buy.append([m.var(min(40,maxn[b]) if B[b]['build']<future else 0,obj=.004+(.02 if t==0 else .004),integer=discrete) for b in range(K)])
+  buy.append([m.var(min(40,maxn[b]) if B[b]['build']<future and (t or B[b]['id'] not in r0.get('blockedIds',[])) else 0,obj=.004+(.02 if t==0 else .004),integer=discrete) for b in range(K)])
   sell.append([m.var(int(sellable[b]) if t==0 else maxn[b]+40,obj=.008,integer=discrete) for b in range(K)])
   # Stock is in units of 1000 coins/supplies or 1 alloy.
   stock.append([m.var(1e8,obj=0) for k in range(3)])
@@ -62,7 +62,7 @@ def propose(req,task):
   # Preserve a reasonable satisfaction target to avoid fictitious harvests.
   if p['hours']-r['t']>24:
    target=min(2,max(.8,r['ratio']*(.85 if mode=='aq' else 1.0)))
-   m.row({n[t][b]:float(target*pos[b]-happy[b]) for b in range(K)},hi=r['fixedHappy'])
+   m.row({n[t][b]:float(target*pos[b]-happy[b]) for b in range(K)},hi=r['fixedHappy']-target*r.get('fixedPop',0))
   for b in range(K):
    d={n[t][b]:1,buy[t][b]:-1,sell[t][b]:1}
    if t:add(d,n[t-1][b],-1)
@@ -109,6 +109,19 @@ def propose(req,task):
   for b in range(K):
    prod=sum(B[b]['prod'][k]*shadow[k]*max(.2,r['multipliers'][k]) for k in range(3))
    m.c[n[t][b]]-=econ*prod*.18*min(1,max(0,p['hours']-r['t']-12)/48)
+ # Avoid proposing exactly the same net first-stage change after a geometry rejection.
+ # A signed disjunction forces at least one net quantity to differ by one unit.
+ for rejected in task.get('excluded',[]):
+  old={int(i):int(q) for i,q in rejected}
+  flags=[]
+  for b in range(K):
+   bound=int(max(1,now[b]+40+maxn[b]))
+   want=old.get(B[b]['id'],0)
+   up=m.var(1,integer=True);down=m.var(1,integer=True);flags.extend([up,down])
+   m.row({buy[0][b]:1,sell[0][b]:-1,up:-bound},lo=want+1-bound)
+   m.row({buy[0][b]:1,sell[0][b]:-1,down:bound},hi=want-1+bound)
+   m.row({up:1,down:1},hi=1)
+  m.row({i:1 for i in flags},lo=1)
  z=m.solve(req.get('seconds',12))
  out={'start':start,'t':r0['t'],'mode':mode,'horizon':h,'status':int(z.status),'message':str(z.message),'vars':len(m.c),'constraints':len(m.rows),'gap':None}
  gap=getattr(z,'mip_gap',None)
