@@ -1,0 +1,63 @@
+name: IQ benchmark — V2 AQ — 105000 simulations
+on:
+  push:
+    branches: [v2-aq-transition]
+    paths: ['.github/workflows/benchmark-v2aq.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        profile: [6, 0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Vérifier syntaxe et profils
+        run: |
+          node --check experimental.cjs
+          node --check v2.cjs
+          node --check runner.cjs
+          node -e "if(require('./profiles.json').length!==21)throw Error('21 profils attendus');new Function(require('fs').readFileSync('experimental.cjs','utf8')+'\n'+require('fs').readFileSync('v2.cjs','utf8')+'\n'+require('fs').readFileSync('harness.txt','utf8'));"
+      - name: Exécuter 5000 simulations avec V2 AQ
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: node --max-old-space-size=4096 runner.cjs v2aq "$PROFILE" 5000
+      - name: Sauvegarder résultats et checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iq-v2aq-${{ matrix.profile }}
+          path: results/v2aq-${{ matrix.profile }}/
+          retention-days: 30
+  summary:
+    needs: benchmark
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-comparatif
+          run-id: 49168965794
+          github-token: ${{ github.token }}
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: iq-v2aq-*
+          path: output
+      - run: node aggregate-v2aq.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iq-comparatif-3-moteurs
+          path: comparatif-3-moteurs.json
+          retention-days: 30
