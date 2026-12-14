@@ -7,7 +7,7 @@ const source=fs.readFileSync('experimental.cjs','utf8')+'\n'+fs.readFileSync('v2
 const program=fs.readFileSync('v3-search.txt','utf8');
 const run=new Function(source+'\n'+program)();
 const seeds=[];
-for(const name of ['adaptive','public','v2','aq']){
+for(const name of ['adaptive','public','v2','aq','shards','mil','all','v3']){
  const file=path.join('seeds',name,'guide.json');
  if(fs.existsSync(file)){const g=read(file);if(g.profile.id!==id||JSON.stringify(g.profile.p)!==JSON.stringify(spec.p))throw Error('Profil historique différent');seeds.push({name,savedResult:g.savedResult,policy:g.policy});}
 }
@@ -19,4 +19,4 @@ const callSolver=req=>{
 };
 const dir='results/v3-'+id;fs.mkdirSync(dir,{recursive:true});
 function save(name,data){const f=path.join(dir,name);fs.writeFileSync(f+'.tmp',JSON.stringify(data,null,2));fs.renameSync(f+'.tmp',f);}
-(async()=>{let result=await run(spec.p,seeds,callSolver,{smoke,rounds:smoke?1:5,width:smoke?1:3,seconds:smoke?2:15,notify:x=>console.log(JSON.stringify({id,...x})),save});save('summary.json',{id,profile:spec.name,mode,...result.summary});save('guide.json',{format:'benchmark-guide',profile:spec,policy:result.policy,savedResult:result.guide});console.log(JSON.stringify({id,complete:true,...result.summary}));})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{let result=await run(spec.p,seeds,callSolver,{smoke,rounds:smoke?1:5,width:smoke?1:3,seconds:smoke?8:15,notify:x=>console.log(JSON.stringify({id,...x})),save});save('summary.json',{id,profile:spec.name,mode,...result.summary});save('guide.json',{format:'benchmark-guide',profile:spec,policy:result.policy,savedResult:result.guide});console.log(JSON.stringify({id,complete:true,...result.summary}));})().catch(e=>{console.error(e);process.exitCode=1;});
