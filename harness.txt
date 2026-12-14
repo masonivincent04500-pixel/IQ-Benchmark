@@ -1,5 +1,5 @@
 
-return async function run(p,n,experimental,checkpoint,notify,save,full=true){
+return async function run(p,n,experimental,checkpoint,notify,save,full=true,arm='v2aq'){
 const cmp=(a,b)=>betterOutcome(a,b,p)?-1:betterOutcome(b,a,p)?1:0;
 const validate=r=>{if(!validOutcome(r)||!r.history.every((h,i)=>hallGeometryValid(h,p)&&hallGeometryValid(h.beforePlan,p)&&iqCityBoundary(r,i)))throw Error("Parcours invalide");return r;};
 const metrics=r=>{const free=h=>geometry(h.ext,iqTileProfile(h,p)).rows.reduce((n,r)=>n+(r>>>0).toString(2).replace(/0/g,'').length,0)-42-h.layout.reduce((n,o)=>n+B[o.id].area,0);const main=r.history.filter(h=>h.main&&h.t<p.hours-1),early=main.filter(h=>h.t<120);return {points:r.quantum.points,generated:r.quantum.generated,spent:r.quantum.spent,fights:r.quantum.fights,wins:r.quantum.wins,losses:r.quantum.losses,recruited:r.quantum.recruited,wasted:r.quantum.wasted,free:main.reduce((n,h)=>n+free(h),0),earlyFree:early.reduce((n,h)=>n+free(h),0),stock:r.stock,ext:r.ext,shardSpend:r.shardSpend,transactions:r.history.reduce((n,h)=>n+(h.transactions||[]).length,0),pairs:iqSessionTradeGroups(r,0).reduce((n,g)=>n+g.count,0),timeline:main.map(h=>({t:h.t,free:free(h),stock:h.stock,prod:h.st.prod,qa:h.st.qa,satisfaction:Math.round(h.st.ratio*100),points:h.quantum.points,ext:h.ext}))};};
@@ -8,7 +8,7 @@ const fail=e=>{const k=String(e?.message||e).slice(0,200);state.errors[k]=(state
 const originalTransform=(pol,i)=>{if(!experimental)return pol;const z={...pol};delete z.v2Opening;delete z.v2Windows;const mode=i%8;if(mode===0||mode===3)return z;const configs=[{from:0,until:72,horizon:4,alloy:1.5,swap:false},{from:0,until:120,horizon:6,alloy:2,swap:true},{from:12,until:96,horizon:5,alloy:2.5,swap:true},{from:24,until:120,horizon:6,alloy:2,swap:true}];z.v2Opening=configs[Math.floor(i/8+mode)%configs.length];if(mode===7&&i>=24){let t=[48,72,96,120,144,168][Math.floor(i/8)%6];z.v2Windows=[{from:t,until:t+12,delta:{cost:Math.max(.05,z.cost*.8),limit:Math.max(24,z.limit)},rank:0,horizon:3,reserve:0,delayUntil:t,balance:.65}];}return z;};
 // Keep half the original candidate families and explore the transition within the 5000-trial budget.
 const dates=mainSchedule(p).filter(t=>t<p.hours-12),modes=['progressive','aggressive','hybrid','flexible'];
-const transform=(pol,i)=>{
+const aqTransform=(pol,i)=>{
  const z=originalTransform(pol,i);
  if(!experimental||Number(p.strategyMode)===1||!dates.length)return z;
  if(i%4<2){delete z.aqTransition;return z;}
@@ -22,6 +22,23 @@ const transform=(pol,i)=>{
   {shardExt:Math.max(0,ext-2),resourceCap:Math.max(0,p.maxGoods-2),buffer:0,extensionCash:0}
  ][family];
  return iqAQTransitionPolicy(p,z,start,mode,options);
+};
+const enabledAQ=arm==='v2aq'||arm==='v2all',enabledShard=arm==='v2shards'||arm==='v2all',enabledMil=arm==='v2mil'||arm==='v2all';
+const transform=(pol,i)=>{
+ let z=enabledAQ?aqTransform(pol,i):originalTransform(pol,i);
+ if(!experimental)return z;
+ if(!enabledAQ)delete z.aqTransition;
+ // Different deterministic schedules, always within the original shared shard budget.
+ if(enabledShard&&i%5!==0){
+  const max=Math.min(p.shards,affordableShards(p)),j=Math.floor(i/5)*4+i%5-1,ext=Math.max(0,max-j%Math.max(1,max+1)),k=Math.floor(j/Math.max(1,max+1));
+  const mode=[2,3,2,1][k%4],start=[0,12,24,36,48,72][Math.floor(k/4)%6],budgetStyle=Math.floor(k/24)%4;
+  z={...z,v2Shard:{discount:[.5,.75,1][j%3],horizon:[2,4,6][Math.floor(j/3)%3],reinvest:[.5,1,1.5][Math.floor(j/9)%3]},shardPlan:{ext,mode,joint:true,order:[31,5,21,28][Math.floor(k/6)%4],start,until:p.hours,day1:[1,.5,.75,.25][budgetStyle],day3:[1,.85,1,.65][budgetStyle],totalFraction:1,price:[.00025,.0005,.001,.002][Math.floor(k/3)%4],future:.75,chain:true,repeat:true,noT2:true,alloyWeight:[1,2,3][j%3]}};
+ }else delete z.v2Shard;
+ if(enabledMil&&Number(p.strategyMode)!==1&&i%5!==0){
+  const j=Math.floor(i/5)*4+i%5-1,start=[24,36,48,60,72,84,96,120][j%8],mode=Math.floor(j/8)%4;
+  z={...z,v2Military:{bufferLots:[0,1,2][Math.floor(j/32)%3],winPriority:[1,2,4][Math.floor(j/96)%3]},milDecor:0,persistentDecor:{start,horizon:[48,72,96,144][mode],max:[12,24,36,48][Math.floor(j/32)%4],reserve:[.65,.85,1,1.2][mode],winValue:[35000,50000,75000,100000][Math.floor(j/128)%4],economy:[.3,.5,.75][Math.floor(j/16)%3],sellHours:[48,72,96,120][mode]},milForecast:{start:Math.max(0,start-24),reserve:[.8,1,1.2][Math.floor(j/8)%3],weight:[.5,1,1.5,2][mode]},milBalance:[.55,.8,1,1.25][mode],milReliable:40000,milRescue:true,lateCombat:{start:Math.max(0,p.hours-96),decor:false,canon:true,forceCanon:false,extensions:1,reserve:.25,liquidate:true}};
+ }else delete z.v2Military;
+ return z;
 };
 const detail=pol=>{if(!experimental)return sim(p,pol,true);iqV2Deep=true;iqV2ExactCalls=0;iqV2ExactHits=0;iqV2LastVisit=null;iqV2VisitCalls=0;iqSpatialCache.clear();try{return sim({...p,_spatialBudget:{remaining:96,hits:0}},pol,true);}finally{iqV2Deep=false;}};
 function retain(v){let key=signature14(v)+'|'+v.quantum.points,idx=state.archive.findIndex(a=>a.key===key);if(idx<0)state.archive.push({...v,key});else if(cmp(v,state.archive[idx])<0)state.archive[idx]={...v,key};state.archive.sort(cmp);state.archive.length=Math.min(32,state.archive.length);}
@@ -38,8 +55,8 @@ try{let z=await refineUnified(p,best,Math.min(64,Math.max(12,Math.ceil(n*.02))))
 for(const mode of [0,1,2,3]){state.refineAttempts++;try{accept(sim(p,{...(best.basePol||best.pol),fillMode:mode},true));}catch(e){fail(e);}}
 try{let z=await refineUnifiedShards(p,best,Math.min(48,Math.max(16,Math.ceil(n*.02))));state.refineAttempts+=z.attempts;accept(z.best);}catch(e){fail(e);}
 state.stage="audit";commit();notify({stage:"audit",attempts:state.attempts,best:best.quantum.points});}
-if(full&&state.stage==="audit"){const accept=x=>{try{x=validate(x);if(x.quantum.points>=best.quantum.points&&cmp(x,best)<=0)best=x;}catch(e){fail(e);}};try{accept(prepareGuide(p,best));}catch(e){fail(e);}try{let z=await optimizeVisitSchedule(p,best,0,84);state.auditAttempts=(state.auditAttempts||0)+z.attempts;accept(z.best);}catch(e){fail(e);}try{accept(await iqReinvestSavings(p,best,0));}catch(e){fail(e);}if(experimental){try{let z=await iqV2AQSearch(p,best,{progress:notify});state.aqSearch={attempts:z.attempts,valid:z.valid,detailValid:z.detailValid,selected:z.selected,baseline:z.baseline,final:z.final,reason:z.reason};accept(z.best);}catch(e){fail(e);}}
+if(full&&state.stage==="audit"){const accept=x=>{try{x=validate(x);if(x.quantum.points>=best.quantum.points&&cmp(x,best)<=0)best=x;}catch(e){fail(e);}};try{accept(prepareGuide(p,best));}catch(e){fail(e);}try{let z=await optimizeVisitSchedule(p,best,0,84);state.auditAttempts=(state.auditAttempts||0)+z.attempts;accept(z.best);}catch(e){fail(e);}try{accept(await iqReinvestSavings(p,best,0));}catch(e){fail(e);}if(experimental&&enabledAQ){try{let z=await iqV2AQSearch(p,best,{progress:notify});state.aqSearch={attempts:z.attempts,valid:z.valid,detailValid:z.detailValid,selected:z.selected,baseline:z.baseline,final:z.final,reason:z.reason};accept(z.best);}catch(e){fail(e);}}
 state.stage="done";commit();}
 validate(best);const restored=iqImportSavedResult(iqExportSavedResult(best));iqValidateSavedResult(p,restored,{base:best.basePol||best.pol,branch:best.branch,step:best.history[0].t});
-return {attempts:state.attempts,valid:state.valid,rejected:state.rejected,refineAttempts:state.refineAttempts,auditAttempts:state.auditAttempts??0,aqSearch:state.aqSearch??null,raw,final:metrics(best),stage:state.stage,errors:state.errors,policy:best.basePol||best.pol,guide:iqExportSavedResult(best)};
+return {armVariant:arm,attempts:state.attempts,valid:state.valid,rejected:state.rejected,refineAttempts:state.refineAttempts,auditAttempts:state.auditAttempts??0,aqSearch:state.aqSearch??null,raw,final:metrics(best),stage:state.stage,errors:state.errors,policy:best.basePol||best.pol,guide:iqExportSavedResult(best)};
 };
