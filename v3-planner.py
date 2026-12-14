@@ -28,9 +28,9 @@ def propose(req,task):
  B=req['buildings'];p=req['profile'];rows=req['rows'];start=task['start'];r0=rows[start]
  remain=rows[start:];h=min(len(remain),task['horizon']);remain=remain[:h];K=len(B)
  if h<1:return None
- mode=task['mode'];m=Model();scale=[1000,1000,1]
+ mode=task['mode'];opening=bool(task.get('opening'));m=Model();scale=[1000,1000,1]
  now=np.array(r0['counts']);sellable=np.array(r0['sellable']);area=np.array([b['area'] for b in B])
- pop=np.array([b['pop'] for b in B]);pos=np.maximum(pop,0);neg=np.maximum(-pop,0)
+ pop=np.array([b['pop'] for b in B]);happy=np.array([b['happy'] for b in B]);pos=np.maximum(pop,0);neg=np.maximum(-pop,0)
  cost=np.array([b['cost'] for b in B],dtype=float);refund=np.floor(cost*.25)
  if not p.get('refundAlloy',True):refund[:,2]=0
  # Future economic production uses a conservative forecast based on observed
@@ -59,6 +59,10 @@ def propose(req,task):
   m.row({n[t][b]:float(area[b]) for b in range(K)},hi=cap)
   # Housing currently under construction cannot immediately cover new workers.
   m.row({n[t][b]:float(-pop[b]) for b in range(K)},hi=r['fixedFree'])
+  # Preserve a reasonable satisfaction target to avoid fictitious harvests.
+  if p['hours']-r['t']>24:
+   target=min(2,max(.8,r['ratio']*(.85 if mode=='aq' else 1.0)))
+   m.row({n[t][b]:float(target*pos[b]-happy[b]) for b in range(K)},hi=r['fixedHappy'])
   for b in range(K):
    d={n[t][b]:1,buy[t][b]:-1,sell[t][b]:1}
    if t:add(d,n[t-1][b],-1)
@@ -71,7 +75,7 @@ def propose(req,task):
    d={sell[t][b]:float(pop[b]) for b in range(K) if pop[b]}
    m.row(d,hi=r0['free'])
    # Respect active housing remaining after sales before new workers are built.
-   for b in range(K):add(d,buy[t][b],float(neg[b]))
+   for b in range(K):add(d,buy[t][b],float(neg[b]-(pos[b] if opening and B[b]['tier']==1 else 0)))
    m.row(d,hi=r0['free'])
    # No-op is always possible; do not artificially forbid keeping current city.
   # Budget transitions; income occurs at future main visits, never at t=0.
@@ -117,7 +121,7 @@ def propose(req,task):
   d=count(buy[0][b])-count(sell[0][b])
   if d>0:adds.append([B[b]['id'],d])
   if d<0:rem.append([B[b]['id'],-d])
- out['project']={'t':r0['t'],'remove':rem,'add':adds,'deferred':True}
+ out['project']={'t':r0['t'],'remove':rem,'add':adds,'deferred':True};out['opening']=opening
  out['objective']=float(-z.fun);out['forecast']=[{'t':r['t'],'aq':round(sum(z.x[n[t][b]]*B[b]['qa'] for b in range(K)),1)} for t,r in enumerate(remain)]
  return out
 def main():
