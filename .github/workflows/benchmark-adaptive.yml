@@ -1,0 +1,114 @@
+name: IQ benchmark — Adaptatif — 105000 simulations
+on:
+  push:
+    branches: [v2-adaptive]
+    paths: ['.github/workflows/benchmark-adaptive.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-comparatif
+          run-id: 49168965794
+          github-token: ${{ github.token }}
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-comparatif-3-moteurs
+          run-id: 49237363432
+          github-token: ${{ github.token }}
+          path: baseline-aq
+      - name: Vérifier syntaxe et couverture
+        run: |
+          node --check experimental.cjs
+          node --check v2.cjs
+          node --check adaptive-runner.cjs
+          node --check aggregate-adaptive.cjs
+          node -e "new Function(require('fs').readFileSync('experimental.cjs','utf8')+'\n'+require('fs').readFileSync('v2.cjs','utf8')+'\n'+require('fs').readFileSync('adaptive-harness.txt','utf8'));"
+          node --max-old-space-size=4096 adaptive-runner.cjs v2adaptive 6 48
+          node --max-old-space-size=4096 adaptive-runner.cjs v2adaptive 4 24
+          node -e "for(const id of [6,4]){let x=require('./results/v2adaptive-'+id+'/summary.json');if(x.stage!=='done'||x.attempts!==(id===6?48:24)||x.families.length!==(id===6?8:2)||x.families.some(f=>!f.attempts||!f.valid)||x.families.reduce((n,f)=>n+f.attempts,0)!==x.attempts)throw Error('Couverture invalide');let e=Object.keys(x.errors||{}).filter(x=>/not defined|is not a function|Cannot access|Cannot read properties|Unexpected token/.test(x));if(e.length)throw Error(e.join('; '));}"
+  benchmark:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        profile: [6, 0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-comparatif
+          run-id: 49168965794
+          github-token: ${{ github.token }}
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-comparatif-3-moteurs
+          run-id: 49237363432
+          github-token: ${{ github.token }}
+          path: baseline-aq
+      - name: Exécuter 5000 simulations adaptatives
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: node --max-old-space-size=4096 adaptive-runner.cjs v2adaptive "$PROFILE" 5000
+      - name: Sauvegarder résultats et checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iq-v2adaptive-${{ matrix.profile }}
+          path: results/v2adaptive-${{ matrix.profile }}/
+          retention-days: 30
+  summary:
+    needs: benchmark
+    if: always() && needs.benchmark.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-comparatif
+          run-id: 49168965794
+          github-token: ${{ github.token }}
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-comparatif-3-moteurs
+          run-id: 49237363432
+          github-token: ${{ github.token }}
+          path: baseline-aq
+      - name: Récupérer le comparatif des correctifs s'il est disponible
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: iq-comparatif-6-moteurs
+          run-id: 49244469126
+          github-token: ${{ github.token }}
+          path: baseline-targeted
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: iq-v2adaptive-*
+          path: output
+      - run: node aggregate-adaptive.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iq-comparatif-adaptatif
+          path: comparatif-adaptatif.json
+          retention-days: 30
