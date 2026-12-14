@@ -1,0 +1,128 @@
+
+return async function run(p,n,experimental,checkpoint,notify,save,full=true,arm='v2adaptive',seeds=[]){
+const cmp=(a,b)=>betterOutcome(a,b,p)?-1:betterOutcome(b,a,p)?1:0;
+const validate=r=>{if(!validOutcome(r)||!r.history.every((h,i)=>hallGeometryValid(h,p)&&hallGeometryValid(h.beforePlan,p)&&iqCityBoundary(r,i)))throw Error("Parcours invalide");return r;};
+const metrics=r=>{const free=h=>geometry(h.ext,iqTileProfile(h,p)).rows.reduce((n,r)=>n+(r>>>0).toString(2).replace(/0/g,'').length,0)-42-h.layout.reduce((n,o)=>n+B[o.id].area,0);const main=r.history.filter(h=>h.main&&h.t<p.hours-1),early=main.filter(h=>h.t<120);return {points:r.quantum.points,generated:r.quantum.generated,spent:r.quantum.spent,fights:r.quantum.fights,wins:r.quantum.wins,losses:r.quantum.losses,recruited:r.quantum.recruited,wasted:r.quantum.wasted,free:main.reduce((n,h)=>n+free(h),0),earlyFree:early.reduce((n,h)=>n+free(h),0),stock:r.stock,ext:r.ext,shardSpend:r.shardSpend,transactions:r.history.reduce((n,h)=>n+(h.transactions||[]).length,0),pairs:iqSessionTradeGroups(r,0).reduce((n,g)=>n+g.count,0),timeline:main.map(h=>({t:h.t,free:free(h),stock:h.stock,prod:h.st.prod,qa:h.st.qa,satisfaction:Math.round(h.st.ratio*100),points:h.quantum.points,ext:h.ext}))};};
+const donation=Number(p.strategyMode)===1,masks=donation?[0,1]:[0,1,2,3,4,5,6,7];
+const newFamily=mask=>({mask,attempts:0,valid:0,rejected:0,rawBest:null,certified:0,champ:null,archive:[]});
+let state=checkpoint||{attempts:0,valid:0,rejected:0,archive:[],seen:[],best:null,errors:{},refineAttempts:0,stage:"search",families:masks.map(newFamily),seedResults:[]},seen=new Set(state.seen),best=state.best;
+const family=mask=>state.families.find(x=>x.mask===mask);
+const maskOf=pol=>Number(!!pol.v2Shard)+2*Number(!donation&&!!pol.aqTransition)+4*Number(!donation&&!!pol.v2Military);
+const rootOf=r=>r.basePol||r.pol;
+const fail=e=>{const k=String(e?.message||e).slice(0,200);state.errors[k]=(state.errors[k]||0)+1;};
+const originalTransform=(pol,i)=>{if(!experimental)return pol;const z={...pol};delete z.v2Opening;delete z.v2Windows;const mode=i%8;if(mode===0||mode===3)return z;const configs=[{from:0,until:72,horizon:4,alloy:1.5,swap:false},{from:0,until:120,horizon:6,alloy:2,swap:true},{from:12,until:96,horizon:5,alloy:2.5,swap:true},{from:24,until:120,horizon:6,alloy:2,swap:true}];z.v2Opening=configs[Math.floor(i/8+mode)%configs.length];if(mode===7&&i>=24){let t=[48,72,96,120,144,168][Math.floor(i/8)%6];z.v2Windows=[{from:t,until:t+12,delta:{cost:Math.max(.05,z.cost*.8),limit:Math.max(24,z.limit)},rank:0,horizon:3,reserve:0,delayUntil:t,balance:.65}];}return z;};
+const detail=pol=>{if(!experimental)return sim(p,pol,true);iqV2Deep=true;iqV2ExactCalls=0;iqV2ExactHits=0;iqV2LastVisit=null;iqV2VisitCalls=0;iqSpatialCache.clear();try{return sim({...p,_spatialBudget:{remaining:96,hits:0}},pol,true);}finally{iqV2Deep=false;}};
+
+const dates=mainSchedule(p).filter(t=>t<p.hours-12),modes=['progressive','aggressive','hybrid','flexible'],maxExt=Math.min(p.shards,affordableShards(p));
+const copy=x=>JSON.parse(JSON.stringify(x));
+function clean(z,mask){
+ z={...z};
+ if(!(mask&1))delete z.v2Shard;
+ if(!(mask&2))delete z.aqTransition;
+ if(!(mask&4))delete z.v2Military;
+ if(z.stages)z.stages=z.stages.map(x=>({...x,pol:clean(x.pol,mask)}));
+ return z;
+}
+function candidate(mask,i,local,base,exact=false){
+ const r=rng((981723+Math.imul(i+1,11939)+mask*824531)>>>0),pick=a=>a[Math.floor(r()*a.length)],chance=x=>r()<x;
+ let z=clean(copy(base),mask),prior=maskOf(z);
+ if(exact&&prior===mask)return z;
+ if(!exact&&local%7===0)z=clean(originalTransform(z,i),mask);
+ // Root-level feature bits are independent. Retain proven parameters on most inherited candidates,
+ // but mutate independently so a strong family cannot permanently fix its first chosen schedule.
+ if(mask&2){
+  if(!z.aqTransition||chance(.45)){
+   const ext=z.shardPlan?.ext??maxExt,options={reserve:pick([.65,.85,1,1.2,1.5]),buffer:pick([0,150000,250000,750000,1500000]),extensionCash:pick([0,150000,300000]),cashMin:pick([0,50000,100000]),batch:pick([12,16,24,32]),strength:pick([.5,1,2,4]),horizon:pick([2,4,6]),t3Only:chance(.3),resourceCap:chance(.2)?Math.max(0,p.maxGoods-pick([1,2,3])):p.maxGoods};
+   if(!(mask&1)&&chance(.2))options.shardExt=Math.max(0,ext-pick([0,1,2]));
+   z=iqAQTransitionPolicy(p,z,pick(dates),pick(modes),options);
+  }
+ }else delete z.aqTransition;
+ if(mask&1){
+  if(!z.v2Shard||chance(.45)){
+   const ext=chance(.55)?pick(Array.from({length:maxExt+1},(_,j)=>j)):Math.max(0,Math.min(maxExt,(z.shardPlan?.ext??maxExt)+pick([-2,-1,0,1,2])));
+   z.v2Shard={discount:pick([.5,.75,1]),horizon:pick([2,4,6]),reinvest:pick([.5,1,1.5])};
+   z.shardPlan={ext,mode:pick([2,2,3,3,1]),joint:true,order:pick([31,5,21,28]),start:pick([0,12,24,36,48,72]),until:p.hours,day1:pick([.25,.5,.75,1]),day3:pick([.65,.85,1]),totalFraction:pick([.5,.75,1,1]),price:pick([.00025,.0005,.001,.002]),future:pick([.5,.75,1]),chain:true,repeat:true,noT2:true,alloyWeight:pick([1,2,3])};
+   z.shardPlan.day3=Math.max(z.shardPlan.day1,z.shardPlan.day3);
+  }else if(!z.shardPlan?.joint||!z.shardPlan.mode){
+   z.shardPlan={...(z.shardPlan||{}),ext:z.shardPlan?.ext??maxExt,mode:2,joint:true,order:31,start:0,until:p.hours,day1:1,day3:1,totalFraction:1,price:.0005,future:.75,chain:true,repeat:true,noT2:true,alloyWeight:2};
+  }
+ }else delete z.v2Shard;
+ if(mask&4){
+  if(!z.v2Military||!z.persistentDecor||!z.milForecast||chance(.45)){
+   const start=pick([24,36,48,60,72,84,96,120,144]),horizon=pick([48,72,96,144,192]);
+   z.v2Military={bufferLots:pick([0,1,2]),winPriority:pick([1,2,4])};
+   z.persistentDecor={start,horizon,max:pick([12,24,36,48]),reserve:pick([.65,.85,1,1.2]),winValue:pick([35000,50000,75000,100000]),economy:pick([.3,.5,.75]),sellHours:pick([48,72,96,120])};
+   z.milForecast={start:Math.max(0,start-24),reserve:pick([.8,1,1.2]),weight:pick([.5,1,1.5,2])};
+   z.milBalance=pick([.55,.8,1,1.25]);
+   z.milDecor=0;z.milReliable=40000;z.milRescue=true;
+   z.lateCombat={start:Math.max(0,p.hours-96),decor:false,canon:true,forceCanon:false,extensions:1,reserve:.25,liquidate:true};
+  }
+ }else delete z.v2Military;
+ return clean(z,mask);
+}
+const progressFamilies=()=>state.families.map(f=>({mask:f.mask,attempts:f.attempts,valid:f.valid,rejected:f.rejected,rawBest:f.rawBest,certified:f.certified,best:f.champ?.quantum.points??null}));
+function retain(v,f){
+ const key=signature14(v)+'|'+v.quantum.points;
+ for(const [a,limit] of [[f.archive,6],[state.archive,12]]){
+  const k=a.findIndex(x=>x.key===key&&(a!==state.archive||maskOf(rootOf(x))===f.mask));
+  if(k<0)a.push({...v,key});else if(cmp(v,a[k])<0)a[k]={...v,key};
+  a.sort(cmp);a.length=Math.min(limit,a.length);
+ }
+}
+function selectFamily(){
+ // Guarantee independent coverage first (400 x 8), then choose using certified/estimated
+ // quality and exploration bonus. Donation profiles have only two meaningful feature sets.
+ const floor=Math.min(400,Math.max(1,Math.floor(n*.64/masks.length)));
+ const under=state.families.filter(f=>f.attempts<floor).sort((a,b)=>a.attempts-b.attempts||a.mask-b.mask);
+ if(under.length)return under[0];
+ const top=Math.max(1,...state.families.map(f=>f.champ?.quantum.points??f.rawBest??0));
+ const merit=f=>{const c=f.champ?.quantum.points??0,raw=f.rawBest??c;
+  return (.85*c+.15*raw)/top+.035*Math.sqrt(Math.log(state.attempts+1)/Math.max(1,f.attempts));
+ };
+ return [...state.families].sort((a,b)=>merit(b)-merit(a)||a.attempts-b.attempts||a.mask-b.mask)[0];
+}
+function certify(pol,f){
+ let r=null;
+ try{r=validate(detail(pol));}catch(e){try{r=validate(sim(p,pol,true));}catch(err){fail(err);return null;}}
+ f.certified++;
+ if(!f.champ||cmp(r,f.champ)<0)f.champ=r;
+ if(!best||cmp(r,best)<0)best=r;
+ return r;
+}
+const commit=()=>{state.best=best;state.seen=[...seen];save(state,{attempts:state.attempts,valid:state.valid,rejected:state.rejected,stage:state.stage,best:best?metrics(best):null,families:progressFamilies(),errors:state.errors});};
+if(state.stage==="search"){
+ for(let i=state.attempts;i<n;i++){
+  const seed=i<seeds.length?seeds[i]:null,seedMask=seed?maskOf(seed.policy):null;
+  const f=seed?family(seedMask):selectFamily(),local=f.attempts;
+  const base=seed?seed.policy:freeCandidate(p,i,local%5===0?state.archive:f.archive,f.champ||best);
+  let pol=candidate(f.mask,i,local,base,!!seed);
+  let key=JSON.stringify(pol);
+  if(seen.has(key)&&!seed){pol=candidate(f.mask,i+100003,local,freeCandidate(p,i+100003,state.archive,best));key=JSON.stringify(pol);}
+  seen.add(key);f.attempts++;state.attempts++;
+  try{
+   const x=sim(p,pol,false);if(!validOutcome(x))throw Error("Résultat invalide");
+   state.valid++;f.valid++;
+   const raw=x.quantum.points,previous=f.rawBest??-Infinity;f.rawBest=Math.max(previous,raw);retain(x,f);
+   let checked=null;
+   if(seed||!f.champ||raw>previous||raw>f.champ.quantum.points&&local%16===0||local%100===0)checked=certify(rootOf(x),f);
+   if(seed)state.seedResults.push({source:seed.source,reference:seed.score,mask:f.mask,raw,certified:checked?.quantum.points??null});
+  }catch(e){state.rejected++;f.rejected++;fail(e);if(seed)state.seedResults.push({source:seed.source,reference:seed.score,mask:f.mask,error:String(e.message||e)});}
+  if(state.attempts%100===0||state.attempts===n){commit();notify({stage:"search",attempts:state.attempts,valid:state.valid,best:best?.quantum.points,families:progressFamilies()});}
+ }
+ // Ensure the top retained alternatives of every family are actually replayable.
+ for(const f of state.families)for(const x of f.archive.slice(0,2))certify(rootOf(x),f);
+ if(!best)throw Error("Aucun parcours validé");state.stage="refine";commit();
+}
+if(!best)throw Error("Aucun parcours");
+const raw=metrics(best);
+if(full&&state.stage==="refine"){
+const accept=x=>{try{x=validate(x);if(x.quantum.points>=best.quantum.points&&cmp(x,best)<=0)best=x;}catch(e){fail(e);}};
+try{let z=await refineUnified(p,best,Math.min(64,Math.max(12,Math.ceil(n*.02))));state.refineAttempts+=z.attempts;accept(z.best);}catch(e){fail(e);}
+for(const mode of [0,1,2,3]){state.refineAttempts++;try{accept(sim(p,{...(best.basePol||best.pol),fillMode:mode},true));}catch(e){fail(e);}}
+try{let z=await refineUnifiedShards(p,best,Math.min(48,Math.max(16,Math.ceil(n*.02))));state.refineAttempts+=z.attempts;accept(z.best);}catch(e){fail(e);}
+state.stage="audit";commit();notify({stage:"audit",attempts:state.attempts,best:best.quantum.points});}
+if(full&&state.stage==="audit"){const accept=x=>{try{x=validate(x);if(x.quantum.points>=best.quantum.points&&cmp(x,best)<=0)best=x;}catch(e){fail(e);}};try{accept(prepareGuide(p,best));}catch(e){fail(e);}try{let z=await optimizeVisitSchedule(p,best,0,84);state.auditAttempts=(state.auditAttempts||0)+z.attempts;accept(z.best);}catch(e){fail(e);}try{accept(await iqReinvestSavings(p,best,0));}catch(e){fail(e);}if(experimental&&!donation&&maskOf(rootOf(best))&2){try{let z=await iqV2AQSearch(p,best,{progress:notify});state.aqSearch={attempts:z.attempts,valid:z.valid,detailValid:z.detailValid,selected:z.selected,baseline:z.baseline,final:z.final,reason:z.reason};accept(z.best);}catch(e){fail(e);}}
+state.stage="done";commit();}
+validate(best);const restored=iqImportSavedResult(iqExportSavedResult(best));iqValidateSavedResult(p,restored,{base:best.basePol||best.pol,branch:best.branch,step:best.history[0].t});
+return {armVariant:arm,families:progressFamilies(),selectedMask:maskOf(rootOf(best)),seedResults:state.seedResults,attempts:state.attempts,valid:state.valid,rejected:state.rejected,refineAttempts:state.refineAttempts,auditAttempts:state.auditAttempts??0,aqSearch:state.aqSearch??null,raw,final:metrics(best),stage:state.stage,errors:state.errors,policy:best.basePol||best.pol,guide:iqExportSavedResult(best)};
+};
