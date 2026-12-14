@@ -1,0 +1,43 @@
+name: V2 — Optimisation transition AQ
+on:
+  push:
+    branches: [v2-aq-transition]
+    paths: ['.github/workflows/aq-transition.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  targeted:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-v2-6
+          run-id: 49168965794
+          github-token: ${{ github.token }}
+          path: baseline/v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-public-6
+          run-id: 49168965794
+          github-token: ${{ github.token }}
+          path: baseline/public
+      - name: Vérifier la syntaxe des moteurs
+        run: |
+          node --check experimental.cjs
+          node --check v2.cjs
+          node --check aq-transition-runner.cjs
+      - name: Rechercher le meilleur basculement AQ
+        run: node --max-old-space-size=4096 aq-transition-runner.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aq-transition-profile-6
+          path: aq-transition-results/
+          retention-days: 30
