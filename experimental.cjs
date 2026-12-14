@@ -1066,7 +1066,29 @@ function jointShardInvest(k,stage=16){
   const dot=v=>v.reduce((a,x,i)=>a+x*w[i],0),next=nextMain(k*p.interval)/p.interval;
   const future=(ls,at)=>{let ss=stat(ls,p,at,true);return ls.reduce((v,o)=>o.active<=at+1e-8&&o.next<=at+1e-8?sum(v,harvestYield(B[o.id],ss)):v,[0,0,0]);};
   const baseFuture=future(list,next),candidates=[],horizon=shardPlan.future??.75,price=shardPlan.price??.001;
-  const aqUntil=Math.min(p.hours,k*p.interval+12),aqIntegral=ls=>ls.reduce((v,o)=>v+B[o.id].qa*Math.max(0,aqUntil-Math.max(k*p.interval,o.active*p.interval)),0),aqBefore=aqIntegral(list);const rank=(h,c,ls,fee)=>dot(sum(h,c,-1))+horizon*dot(sum(future(ls,next),baseFuture,-1))+.15*horizon*dot(sum(stat(ls,p,next,true).prod,stat(list,p,next,true).prod,-1))+.00004*(aqIntegral(ls)-aqBefore)-price*fee;
+  const aqUntil=Math.min(p.hours,k*p.interval+12),aqIntegral=ls=>ls.reduce((v,o)=>v+B[o.id].qa*Math.max(0,aqUntil-Math.max(k*p.interval,o.active*p.interval)),0),aqBefore=aqIntegral(list);
+  const smart=basePol.v2Shard,dt=Math.max(0,p.hours-k*p.interval),discount=smart?.discount??.75;
+  // Marginal value of an immediate harvest: bottlenecks, newly affordable investment
+  // and actual time left to turn it into actions, not the nominal size of the harvest.
+  const cash0=sum(stock,reserved,-1),stNext=stat(list,p,next,true),slots=Math.max(0,area()-full.area);
+  const targetIds=dt>96?[3,6,12,15,21,24,25,26]:[18,19,20,21,23,24,25,26];
+  const deficits=[Math.max(80000,st.prod[0],B[26].cost[0]*2),Math.max(70000,st.prod[1],B[26].cost[1]*2),Math.max(300,B[26].cost[2]*2)];
+  const shadow=deficits.map((n,j)=>w[j]*clamp(n/Math.max(n*.35,cash0[j]+.5*st.prod[j]),.08,3));
+  const purchasing=(cash,free)=>targetIds.reduce((v,id)=>{let b=B[id],n=Math.min(3,Math.floor(Math.max(0,free)/b.area),...b.cost.map((c,j)=>c?Math.max(0,cash[j])/c:Infinity));return Math.max(v,n*(b.qa?b.qa/180:dt>72?1:0));},0);
+  const rank=(h,c,ls,fee)=>{
+   const legacy=dot(sum(h,c,-1))+horizon*dot(sum(future(ls,next),baseFuture,-1))+.15*horizon*dot(sum(stat(ls,p,next,true).prod,stNext.prod,-1))+.00004*(aqIntegral(ls)-aqBefore)-price*fee;
+   if(!smart||!fee)return legacy;
+   if(dt<=10&&!donationMode&&h[0]+h[1]+h[2]>0&&ls.length===list.length)return -Infinity;
+   const after=sum(cash0,sum(h,c,-1)),nowDelta=sum(h,c,-1),futureDelta=sum(future(ls,next),baseFuture,-1);
+   const dotS=a=>a.reduce((v,x,j)=>v+x*shadow[j],0);
+   const futureSt=stat(ls,p,next,true),free=Math.max(0,area()-stat(ls,p).area);
+   const unlocked=Math.max(0,purchasing(after,free)-purchasing(cash0,slots));
+   const harvestCount=Math.min(smart.horizon??4,Math.max(0,Math.floor(dt/12)-1));
+   const recur=harvestCount*discount*dotS(sum(futureSt.prod,stNext.prod,-1));
+   const aqGain=ls.reduce((v,o)=>v+B[o.id].qa*Math.max(0,p.hours-Math.max(k*p.interval,o.active*p.interval)),0)-list.reduce((v,o)=>v+B[o.id].qa*Math.max(0,p.hours-Math.max(k*p.interval,o.active*p.interval)),0);
+   const reinvest=(smart.reinvest??.8)*unlocked*Math.min(1,dt/72);
+   return dotS(nowDelta)*Math.min(1,dt/36)+discount*dotS(futureDelta)+recur+reinvest+aqGain*.000025-price*fee;
+  };
   const canPay=(fee,n=1)=>fee<=allowanceAt(k);
   const eligible=(o,at)=>productive(B[o.id])&&o.active<=at+1e-8&&o.readyAt<=at+1e-8&&o.next>at+1e-8&&canWait(at);
   const withNext=(ls,o,at)=>ls.map(x=>x.uid===o.uid?{...x,next:at+10/p.interval}:x);
@@ -1455,8 +1477,8 @@ function currentDemand(t,k){return Math.max(0,Math.floor((q.balance-q.travelDue-
 // Optional, adaptive military forecast. Forecasts are not hard reservations and never consume actual stock.
 const forecastOn=t=>!donationMode&&!manualMode&&!!basePol.milForecast&&t>=basePol.milForecast.start-1e-8&&t<p.hours-1e-8;
 let forecastCache=new Map();
-function forecastRows(t){
- const pp=combatProfile(t),key=[t,pp.iqDecorRed,pp.iqDecorBlue].join('|');
+function forecastRows(t,projected=null){
+ const pp=basePol.v2Military&&projected?{...p,iqDecorRed:projected.red,iqDecorBlue:projected.blue}:combatProfile(t),key=[t,pp.iqDecorRed,pp.iqDecorBlue].join('|');
  if(forecastCache.has(key))return forecastCache.get(key);
  let rows=[],previous=t;
  for(const when of schedule.filter(x=>x>t+1e-7)){
@@ -1469,8 +1491,10 @@ function forecastRows(t){
  }
  if(forecastCache.size>100)forecastCache.clear();forecastCache.set(key,rows);return rows;
 }
-function militaryForecast(t,st,cash=stock,rows=forecastRows(t)){
- let balance=q.balance,need=[0,0],deficit=[0,0],produced=[0,0],worstWin=1,attempts=0,wins=0;
+function militaryForecast(t,st,cash=stock,rows=forecastRows(t),openingBalance=null){
+ const smart=basePol.v2Military;if(smart)rows=forecastRows(t,st);
+ let balance=openingBalance??q.balance,need=[0,0],deficit=[0,0],produced=[0,0],worstWin=1,attempts=0,wins=0;
+ let fundedBalance=balance,fundedWins=0,fundedAttempts=0,available=cash.slice(0,2).map((x,j)=>Math.max(0,x-reserved[j]));
  const factor=basePol.milForecast?.reserve??1;
  for(const row of rows){
   const recharge=(p.qaRate+p.bonusAQ+st.qa)*row.dt;
@@ -1482,8 +1506,17 @@ function militaryForecast(t,st,cash=stock,rows=forecastRows(t)){
   produced[0]+=st.prod[0];produced[1]+=st.prod[1];
   need[0]+=n*row.c*factor;need[1]+=n*row.s*factor;
   for(let j=0;j<2;j++)deficit[j]=Math.max(deficit[j],need[j]-Math.max(0,cash[j]-reserved[j])-produced[j]);
+  if(smart){
+   fundedBalance=Math.max(0,(p.noSaturation?fundedBalance+recharge:Math.min(p.qaCap+p.bonusCap+st.cap,fundedBalance+recharge))-travel);
+   for(let j=0;j<2;j++)available[j]+=st.prod[j];
+   const rates=[row.c*factor,row.s*factor],lot=ART[row.tier].lots[0],max=Math.max(0,Math.floor((fundedBalance-p.qaReserve)/p.combatCost));
+   const buffer=(smart.bufferLots??1);
+   const funded=Math.max(0,Math.min(max,...rates.map((c,j)=>c>1e-8?Math.floor(Math.max(0,available[j]-lot[j+1]*buffer)/c):Infinity)));
+   fundedBalance-=funded*p.combatCost;fundedAttempts+=funded;fundedWins+=funded*row.win;
+   for(let j=0;j<2;j++)available[j]-=funded*rates[j];
+  }
  }
- return {need,deficit,produced,worstWin,attempts,wins};
+ return {need,deficit,produced,worstWin,attempts,wins,fundedWins:smart?fundedWins:wins,fundedAttempts:smart?fundedAttempts:attempts};
 }
 function forecastDeficit(f){return f.deficit.reduce((sum,x,j)=>sum+Math.max(0,x)/Math.max(250000,f.need[j]),0);}
 
@@ -1533,23 +1566,34 @@ function persistentCombatDecor(t,k,max,log){
  }
  const estimate=(red,blue)=>{
   const profile={...pp,iqDecorRed:red,iqDecorBlue:blue};
-  let wins=0,c=0,s=0,firstC=0,firstS=0;
+  let wins=0,c=0,s=0,firstC=0,firstS=0,firstWins=0;
   for(let i=0;i<dates.length;i++){let d=dates[i];if(d.n<1)continue;
     let available=i===0?art:ART;
     let opts=available.map(a=>{let m=iqBestEncounter(d.t,profile,a.ix,d.n),lot=a.lots.at(-1),c=m.loss*lot[1]/lot[0],s=m.loss*lot[2]/lot[0];return {win:m.win,c,s,rank:(1-m.win)*80000+c+s};}).sort((a,b)=>a.rank-b.rank);
-    const m=opts[0];wins+=d.n*m.win;c+=d.n*m.c;s+=d.n*m.s;if(i===0){firstC=d.n*m.c;firstS=d.n*m.s;}
+    const m=opts[0];wins+=d.n*m.win;c+=d.n*m.c;s+=d.n*m.s;if(i===0){firstC=d.n*m.c;firstS=d.n*m.s;firstWins=d.n*m.win;}
   }
-  return {wins,c,s,firstC,firstS};
+  return {wins,c,s,firstC,firstS,firstWins};
  };
  const old=estimate(base.red,base.blue),nTotal=dates.reduce((s,d)=>s+d.n,0);if(nTotal===0||old.wins>=nTotal-1e-8&&old.c+old.s<1000)return [];
+ const smart=basePol.v2Military,afterCurrent=Math.max(0,q.balance-max*p.combatCost);
+ const beforeFunding=smart?militaryForecast(t,base,[stock[0]-old.firstC,stock[1]-old.firstS,stock[2]],undefined,afterCurrent):null;
  const groups=[[]],pool=list.filter(o=>o.active<=k&&!o.reserve&&B[o.id].type==='P').sort((a,b)=>{let A=B[a.id],C=B[b.id];return (A.ps+A.bs*1000)/A.area-(C.ps+C.bs*1000)/C.area;});
  if(t>=plan.start+24){const eco=list.filter(o=>o.active<=k&&!o.reserve&&['P','H'].includes(B[o.id].type)).sort((a,b)=>{let A=B[a.id],C=B[b.id];return (A.pc+A.ps+(A.bc+A.bs)*1000)/A.area-(C.pc+C.ps+(C.bc+C.bs)*1000)/C.area;});for(let n of [1,3,6,12])if(eco.length&&((old.wins<nTotal*.92&&dt<=plan.sellHours+48)||t>=p.hours-plan.sellHours))groups.push(eco.slice(0,n));}if(t>=p.hours-plan.sellHours||old.wins<nTotal*.8&&dt<=96){
    for(let n of [1,2,4,8,12,20])if(pool.length)groups.push(pool.slice(0,n));
    // In the closing session only, culture no longer produces future actions.
    if(dt<.01){let cul=list.filter(o=>o.active<=k&&B[o.id].type==='C').sort((a,b)=>B[b.id].area-B[a.id].area);for(let n of [1,2,4,8,16,24])if(cul.length)groups.push(cul.slice(0,n));}
  }
+ if(smart){
+  // Free space before the last day, but protect scarce supply production and protected buildings.
+  const costs=[Math.max(100000,stock[0]+base.prod[0]*2),Math.max(100000,stock[1]+base.prod[1]*2)];
+  const eco=list.filter(o=>o.active<=k&&!o.reserve&&!o.persistentMilitary&&!iqProtectedSale(p,o,k)&&['H','P','C'].includes(B[o.id].type)).sort((a,b)=>{
+   const v=o=>{const x=B[o.id];return (x.pc/costs[0]+x.ps/costs[1]+x.pa/Math.max(500,stock[2]+base.prod[2]*2)+x.qa*dt/Math.max(1,p.combatCost)*.12)/x.area;};return v(a)-v(b);
+  });
+  for(const n of [1,2,4,8,12,20])if(eco.length)groups.push(eco.slice(0,n));
+ }
  const cache=new Map(),candidates=[];
  for(const rem of groups){
+   if(smart&&rem.some(o=>o.reserve||o.persistentMilitary||iqProtectedSale(p,o,k)))continue;
    const rest=list.filter(o=>!rem.includes(o)),st=stat(rest,p,k,true),space=free+rem.reduce((a,o)=>a+B[o.id].area,0),money=sum(sum(stock,reserved,-1),rem.reduce((a,o)=>sum(a,refund(B[o.id])),[0,0,0]));
    if(st.free<0)continue;
    for(const id of ids){const b=B[id],limit=Math.min(plan.max,Math.floor(space/b.area),...b.cost.map((c,i)=>c>0?Math.floor(Math.max(0,money[i])/c):Infinity));if(limit<1)continue;
@@ -1561,7 +1605,15 @@ function persistentCombatDecor(t,k,max,log){
       const back=rem.reduce((a,o)=>sum(a,refund(B[o.id])),[0,0,0]),net=sum(cost,back,-1),futureHarvests=Math.floor(dt/12),lostProduction=Math.max(0,base.prod[0]-st.prod[0])+Math.max(0,base.prod[1]-st.prod[1]),lostAlloy=Math.max(0,base.prod[2]-st.prod[2]);
       let savings=old.c+old.s-m.c-m.s,winGain=m.wins-old.wins;
       const opportunity=rem.reduce((a,o)=>a+B[o.id].qa*dt/p.combatCost,0);let satisfactionCost=0;let projected=adjusted(st,[],Array.from({length:n},()=>({id})),p);if(projected.free<0)continue;satisfactionCost=(Math.max(0,st.prod[0]-projected.prod[0])+Math.max(0,st.prod[1]-projected.prod[1])+Math.max(0,st.prod[2]-projected.prod[2])*150)*futureHarvests*plan.economy;
-      const score=(winGain-opportunity)*plan.winValue+savings-net[0]-net[1]-net[2]*150-(lostProduction+lostAlloy*150)*futureHarvests*plan.economy-satisfactionCost;
+      let score=(winGain-opportunity)*plan.winValue+savings-net[0]-net[1]-net[2]*150-(lostProduction+lostAlloy*150)*futureHarvests*plan.economy-satisfactionCost;
+      if(smart){
+       const left=sum(stock,net,-1),funding=militaryForecast(t,projected,[left[0]-m.firstC,left[1]-m.firstS,left[2]],undefined,afterCurrent);
+       const fundedGain=m.firstWins-old.firstWins+funding.fundedWins-beforeFunding.fundedWins;
+       const scarcity=clamp((stock[0]+base.prod[0]*2+100000)/(1.2*(stock[1]+base.prod[1]*2+100000)),.4,6);
+       const fundingGain=(beforeFunding.deficit[0]-funding.deficit[0])+(beforeFunding.deficit[1]-funding.deficit[1])*scarcity;
+       const weightedSavings=(old.c-m.c)+(old.s-m.s)*scarcity;
+       score=fundedGain*plan.winValue*(smart.winPriority??2)+weightedSavings+fundingGain*.35-net[0]-net[1]*scarcity-net[2]*150-(lostProduction+lostAlloy*150)*futureHarvests*plan.economy-satisfactionCost;
+      }
       if(score>0&&winGain>=-1e-8)candidates.push({id,n,rem,rest,score,winGain});
      }
    }
@@ -1724,7 +1776,29 @@ function jointShardInvest(k,stage=16){
   const dot=v=>v.reduce((a,x,i)=>a+x*w[i],0),next=nextMain(k*p.interval)/p.interval;
   const future=(ls,at)=>{let ss=stat(ls,p,at,true);return ls.reduce((v,o)=>o.active<=at+1e-8&&o.next<=at+1e-8?sum(v,harvestYield(B[o.id],ss)):v,[0,0,0]);};
   const baseFuture=future(list,next),candidates=[],horizon=shardPlan.future??.75,price=shardPlan.price??.001;
-  const aqUntil=Math.min(p.hours,k*p.interval+12),aqIntegral=ls=>ls.reduce((v,o)=>v+B[o.id].qa*Math.max(0,aqUntil-Math.max(k*p.interval,o.active*p.interval)),0),aqBefore=aqIntegral(list);const rank=(h,c,ls,fee)=>dot(sum(h,c,-1))+horizon*dot(sum(future(ls,next),baseFuture,-1))+.15*horizon*dot(sum(stat(ls,p,next,true).prod,stat(list,p,next,true).prod,-1))+.00004*(aqIntegral(ls)-aqBefore)-price*fee;
+  const aqUntil=Math.min(p.hours,k*p.interval+12),aqIntegral=ls=>ls.reduce((v,o)=>v+B[o.id].qa*Math.max(0,aqUntil-Math.max(k*p.interval,o.active*p.interval)),0),aqBefore=aqIntegral(list);
+  const smart=basePol.v2Shard,dt=Math.max(0,p.hours-k*p.interval),discount=smart?.discount??.75;
+  // Marginal value of an immediate harvest: bottlenecks, newly affordable investment
+  // and actual time left to turn it into actions, not the nominal size of the harvest.
+  const cash0=sum(stock,reserved,-1),stNext=stat(list,p,next,true),slots=Math.max(0,area()-full.area);
+  const targetIds=dt>96?[3,6,12,15,21,24,25,26]:[18,19,20,21,23,24,25,26];
+  const deficits=[Math.max(80000,st.prod[0],B[26].cost[0]*2),Math.max(70000,st.prod[1],B[26].cost[1]*2),Math.max(300,B[26].cost[2]*2)];
+  const shadow=deficits.map((n,j)=>w[j]*clamp(n/Math.max(n*.35,cash0[j]+.5*st.prod[j]),.08,3));
+  const purchasing=(cash,free)=>targetIds.reduce((v,id)=>{let b=B[id],n=Math.min(3,Math.floor(Math.max(0,free)/b.area),...b.cost.map((c,j)=>c?Math.max(0,cash[j])/c:Infinity));return Math.max(v,n*(b.qa?b.qa/180:dt>72?1:0));},0);
+  const rank=(h,c,ls,fee)=>{
+   const legacy=dot(sum(h,c,-1))+horizon*dot(sum(future(ls,next),baseFuture,-1))+.15*horizon*dot(sum(stat(ls,p,next,true).prod,stNext.prod,-1))+.00004*(aqIntegral(ls)-aqBefore)-price*fee;
+   if(!smart||!fee)return legacy;
+   if(dt<=10&&!donationMode&&h[0]+h[1]+h[2]>0&&ls.length===list.length)return -Infinity;
+   const after=sum(cash0,sum(h,c,-1)),nowDelta=sum(h,c,-1),futureDelta=sum(future(ls,next),baseFuture,-1);
+   const dotS=a=>a.reduce((v,x,j)=>v+x*shadow[j],0);
+   const futureSt=stat(ls,p,next,true),free=Math.max(0,area()-stat(ls,p).area);
+   const unlocked=Math.max(0,purchasing(after,free)-purchasing(cash0,slots));
+   const harvestCount=Math.min(smart.horizon??4,Math.max(0,Math.floor(dt/12)-1));
+   const recur=harvestCount*discount*dotS(sum(futureSt.prod,stNext.prod,-1));
+   const aqGain=ls.reduce((v,o)=>v+B[o.id].qa*Math.max(0,p.hours-Math.max(k*p.interval,o.active*p.interval)),0)-list.reduce((v,o)=>v+B[o.id].qa*Math.max(0,p.hours-Math.max(k*p.interval,o.active*p.interval)),0);
+   const reinvest=(smart.reinvest??.8)*unlocked*Math.min(1,dt/72);
+   return dotS(nowDelta)*Math.min(1,dt/36)+discount*dotS(futureDelta)+recur+reinvest+aqGain*.000025-price*fee;
+  };
   const canPay=(fee,n=1)=>fee<=allowanceAt(k);
   const eligible=(o,at)=>productive(B[o.id])&&o.active<=at+1e-8&&o.readyAt<=at+1e-8&&o.next>at+1e-8&&canWait(at);
   const withNext=(ls,o,at)=>ls.map(x=>x.uid===o.uid?{...x,next:at+10/p.interval}:x);
