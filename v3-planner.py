@@ -41,17 +41,19 @@ def propose(req,task):
   'economy':(1.7,.85,.85,1.0),
   'aq':(.65,1.25,1.0,.8),
   'supplies':(1.3,1.0,.95,1.0),
+  'military':(.85,1.0,.95,1.2),
  }
  econ,aqw,harvestFactor,reserveFactor=parameters[mode]
  shadow=np.array([1/max(100000,r0['stock'][0]+r0['prod'][0]*2),1/max(80000,r0['stock'][1]+r0['prod'][1]*2),1/max(300,r0['stock'][2]+r0['prod'][2]*2)])
  if mode=='supplies':shadow[1]*=2.2
+ military=req.get('militaryMerit',{})
  # Values below are a ranking heuristic. Never use as a certified IQ bound.
  n=[];buy=[];sell=[];stock=[]
  for t,r in enumerate(remain):
   dt=min(12,max(0,p['hours']-r['t']));future=p['hours']-r['t'];cap=max(0,r['area']-r['fixedArea']-(task.get('spaceBuffer',0) if t==0 else 0))
   maxn=[int(cap//a) for a in area]
   discrete=(t==0 or task.get('allInteger',True))
-  n.append([m.var(maxn[b],obj=-aqw*B[b]['qa']*dt/3500,integer=discrete) for b in range(K)])
+  n.append([m.var(maxn[b],obj=-aqw*B[b]['qa']*dt/3500-(military.get(str(B[b]['id']),0)*min(1,dt/48) if mode=='military' else 0),integer=discrete) for b in range(K)])
   buy.append([m.var(min(40,maxn[b]) if B[b]['build']<future and (t or B[b]['id'] not in r0.get('blockedIds',[])) else 0,obj=.004+(.02 if t==0 else .004),integer=discrete) for b in range(K)])
   sell.append([m.var(int(sellable[b]) if t==0 else maxn[b]+40,obj=.008,integer=discrete) for b in range(K)])
   # Stock is in units of 1000 coins/supplies or 1 alloy.
@@ -60,8 +62,8 @@ def propose(req,task):
   # Housing currently under construction cannot immediately cover new workers.
   m.row({n[t][b]:float(-pop[b]) for b in range(K)},hi=r['fixedFree'])
   # Preserve a reasonable satisfaction target to avoid fictitious harvests.
-  if p['hours']-r['t']>24:
-   target=min(2,max(.8,r['ratio']*(.85 if mode=='aq' else 1.0)))
+  if p['hours']-r['t']>24 and mode!='military':
+   target=min(2,max(0,r['ratio']*(.75 if mode=='aq' else 1.0)))
    m.row({n[t][b]:float(target*pos[b]-happy[b]) for b in range(K)},hi=r['fixedHappy']-target*r.get('fixedPop',0))
   for b in range(K):
    d={n[t][b]:1,buy[t][b]:-1,sell[t][b]:1}
