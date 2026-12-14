@@ -1879,8 +1879,13 @@ if(!final&&main&&lateOn(t)&&late.extensions>lateBought&&p.hours-t>1.01&&goods<p.
 if((main||freed||economyReady)&&!final&&expandOK&&buildOK&&remaining>=4&&goods<p.maxGoods&&goods<PRICE.length&&ext<(p.tiles||tiles).length&&!list.some(o=>B[o.id].type==='R')&&k>=pol.startR){let jp=basePol.massAQ?.jointPlan,choices=[...(basePol.fixedResourceIds||RESOURCE_IDS)].sort((a,b)=>resources[RESOURCE_IDS.indexOf(b)]-resources[RESOURCE_IDS.indexOf(a)]||B[a].area-B[b].area);for(let id of choices){let b=B[id],o=make(id,k),j=RESOURCE_IDS.indexOf(id),lot=lots(Math.max(0,PRICE[goods]-resources[j])),s=stat(list,p,k,true);if(jp&&t>=jp.early&&t<jp.deadline&&goods<jp.goal&&lot&&lot.qty>0){const bundles=jp.bundle===0?[[24,24,24,24],[25,25,24],[26,25]]:jp.bundle===1?[[25,25,24],[26,25],[24,24,24,24]]:[[26,25],[25,25,24],[24,24,24,24]];let done=false;for(let ids of bundles){const cost=ids.reduce((a,id)=>sum(a,B[id].cost),[0,0,0]),need=sum([lot.c,lot.s,0],cost),reserveCash=jp.buffer||0;if(p.hours-t<1+Math.max(...ids.map(id=>buildHours(id,p)))||!affords(sum(sum(need,b.cost),[reserveCash,reserveCash,0])))continue;if(workshop(id,k,need)){let o=list.find(x=>x.id===id);o.jointProject={goods,ids};ops.push('Prévoir '+lot.qty+' '+RESOURCE_NAMES[j]+' après 1 h ; budget réservé pour l’extension et '+ids.length+' bâtiments culturels.');done=true;break;}}if(done)break;}if(lot&&lot.qty>0&&PRICE[goods]<=remaining*(s.prod[1]/Math.max(1,area()))*16/2800*pol.expand&&workshop(id,k,[lot.c,lot.s,0])){ops.push('Prévoir '+lot.qty+' '+RESOURCE_NAMES[j]+' à produire après 1 h de chantier.');break}}}
 for(const rule of (basePol.targetInvest||[])){if(Math.abs(rule.t-arrivalT)>1e-7||final)continue;let b=B[rule.id],o=make(rule.id,k);if(!b||!affords(b.cost)||stat(list,p,k,true).free+Math.min(0,b.pop)<0||!pack([...list,o],ext,p,true))throw Error('Investissement ciblé impossible');buy(o);ops.push('Post-optimisation : investissement ciblé '+b.name);}
 let econStart=null;
- const step=Math.max(0,Math.min(21,Math.floor((arrivalT+1e-6)/12))), trajectory=basePol.trajectory,passes=trajectory?trajectory[step]:null;const massPlan=basePol.massAQ, massHours=p.hours-t;
- if(trajectory){massPhase=!!massPlan&&passes>0;}else if(massPlan&&t>=massPlan.start&&stock[0]-reserved[0]>=1000000&&stock[1]-reserved[1]>=750000)massPhase=true;
+ // V2 AQ transition: replay a policy over actual main visits, not a fixed cash trigger.
+ const step=Math.max(0,Math.min(21,Math.floor((arrivalT+1e-6)/12))),trajectory=basePol.trajectory,transition=basePol.aqTransition;
+ const transitionIndex=transition?schedule.filter(x=>x>=transition.start-1e-7&&x<=arrivalT+1e-7).length-1:-1;
+ const passes=transition?(transitionIndex<0?0:transition.passes[Math.min(transitionIndex,transition.passes.length-1)]):(trajectory?trajectory[step]:null);
+ const transitionLocked=!!(transition&&passes>0&&transition.lockAt!=null&&transitionIndex>=transition.lockAt);
+ const massPlan=transition&&basePol.massAQ?{...basePol.massAQ,skipNormal:transitionLocked}:basePol.massAQ,massHours=p.hours-t;
+ if(transition||trajectory){massPhase=!!massPlan&&passes>0;}else if(massPlan&&t>=massPlan.start&&stock[0]-reserved[0]>=1000000&&stock[1]-reserved[1]>=750000)massPhase=true;
  const massReady=!!massPlan&&!final&&(main||massPlan.jointPlan?.short&&freed)&&massPhase&&massHours>0.01;
 if((!basePol.keepRedundant||(basePol.simplifyVisits||[]).some(x=>Math.abs(x-arrivalT)<1e-7))&&!openingLocked&&(main||freed||economyReady)&&!final&&remaining>0&&buildOK){econStart={list:list.map(o=>({...o})),stock:[...stock],reserved:[...reserved],ops:ops.length,trace:opTrace.length};econLog=[];}
 if(!(massPhase&&massPlan?.skipNormal)&&!openingLocked&&(main||freed||economyReady))for(let iter=0;iter<pol.limit&&remaining>0&&buildOK&&!final;iter++){let base=stat(list,p),now=stat(list,p,k,true),n=counts(),freeArea=area()-base.area, horizon=Math.min(remaining,pol.look), pw=phaseWeights(p,k,pol),wc=pw[0]*pol.c/(Math.max(100000,base.prod[0]+stock[0]/horizon)),ws=pw[1]*pol.s/(Math.max(70000,base.prod[1]+stock[1]/horizon)),wa=pw[2]*pol.a/(Math.max(100,base.prod[2]+stock[2]/horizon));if(!donationMode&&!manualMode&&basePol.milBalance&&t>=24){
@@ -1965,7 +1970,7 @@ if(massReady){
  if(forecast)for(let j=0;j<2;j++)cashFloor[j]=Math.max(100000,forecast.need[j]+extensionCash);
  const targets=massPlan.t3Only?[24,25,26,18,19,20,23]:[18,19,20,21,22,23,24,25,26];
  let converted=0;
- for(let pass=0;pass<(trajectory?passes:Math.min(12,massPlan.batch||12));pass++){
+ for(let pass=0;pass<((transition||trajectory)?passes:Math.min(12,massPlan.batch||12));pass++){
    const base=stat(list,p), now=stat(list,p,k,true),freeArea=area()-base.area;
    const harvests=Math.max(0,Math.floor(timeLeft/gapHours)-1);
    const futureAlloy=stock[2]-reserved[2]+now.prod[2]*harvests;
@@ -1974,6 +1979,7 @@ if(massReady){
    const candidates=[];
    function consider(rem,id,n){
      if(n<1||blocked(id,k))return;
+     if(transition&&rem.some(o=>o.reserve||o.persistentMilitary||iqProtectedSale(p,o,k)))return;
      const b=B[id],build=buildHours(id,p);if(build>=timeLeft)return;
      const removeArea=rem.reduce((s,o)=>s+B[o.id].area,0);
      if(n*b.area>freeArea+removeArea)return;
@@ -2000,7 +2006,7 @@ const merit=gain/(1+alloyPressure*Math.max(0,net[2])/Math.max(500,stock[2]-reser
    }
    // Whole groups: 1..24 identical low-density or economic buildings; no fixed three-building limit.
    for(let from=0;from<27;from++){
-     const group=list.filter(o=>o.id===from&&o.active<=k+1e-8),src=B[from];if(!group.length)continue;
+     const group=list.filter(o=>o.id===from&&o.active<=k+1e-8&&(!transition||(!o.reserve&&!o.persistentMilitary&&!iqProtectedSale(p,o,k)))),src=B[from];if(!group.length)continue;
      const max=Math.min(group.length,massPlan.batch||12);
      for(let nr of new Set([1,2,4,8,Math.floor(max/2),max])){if(nr<1||nr>max)continue;const rem=group.slice(0,nr);
        for(let id of targets){if(id===from)continue;const b=B[id],upper=Math.min(massPlan.batch||12,Math.floor((freeArea+nr*src.area)/b.area));
@@ -2030,7 +2036,7 @@ if(!final&&main)for(const rule of (basePol.endSwaps||[])){if(Math.abs(arrivalT-r
  }
 
 
-if(!final&&basePol.v2Opening&&arrivalT>=basePol.v2Opening.from-1e-7&&arrivalT<basePol.v2Opening.until-1e-7){
+if(!final&&!transitionLocked&&basePol.v2Opening&&arrivalT>=basePol.v2Opening.from-1e-7&&arrivalT<basePol.v2Opening.until-1e-7){
 const rule=basePol.v2Opening;let count=0;
 for(let pass=0;pass<12;pass++){
  const now=stat(list,p),ready=stat(list,p,k,true),free=area()-now.area,cash=sum(stock,reserved,-1),horizon=Math.min(rule.horizon,schedule.filter(x=>x>t+1e-7).length);
@@ -2054,7 +2060,7 @@ if(count&&detail)ops.push('Développement économique anticipé : '+count+' cons
      const baseline=ready(list), weights=[1/Math.max(80000,stock[0]+now.prod[0]),1/Math.max(70000,stock[1]+now.prod[1]),(mode===2?3:1.6)/Math.max(100,stock[2]+now.prod[2])];
      const candidates=[];
      for(let id of [0,1,2,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26]){
-       const b=B[id],duration=buildHours(id,p);if(b.area>free||blocked(id,k)||!affords(b.cost)||duration>=dt||b.pop<0&&stat(list,p,k,true).free< -b.pop)continue;
+       const b=B[id],duration=buildHours(id,p);if(transitionLocked&&b.type!=='C')continue;if(b.area>free||blocked(id,k)||!affords(b.cost)||duration>=dt||b.pop<0&&stat(list,p,k,true).free< -b.pop)continue;
        if(mode===1&&b.tier>1&&b.type!=='C')continue;
        const o=make(id,k),future=[...list,o],st=stat(future,p);if(st.free<0)continue;
        const harvest=ready(future),net=sum(sum(harvest,baseline,-1),b.cost,-1),back=refund(b);
