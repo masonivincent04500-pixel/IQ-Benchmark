@@ -1,0 +1,92 @@
+name: IQ benchmark — Correctifs ciblés — 315000 simulations
+on:
+  push:
+    branches: [v2-optimisations-ciblees]
+    paths: ['.github/workflows/benchmark-targeted.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [v2shards, v2mil, v2all]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Vérifier syntaxe et profils
+        run: |
+          node --check experimental.cjs
+          node --check v2.cjs
+          node --check runner.cjs
+          node --check aggregate-targeted.cjs
+          node -e "if(require('./profiles.json').length!==21)throw Error('21 profils attendus');new Function(require('fs').readFileSync('experimental.cjs','utf8')+'\n'+require('fs').readFileSync('v2.cjs','utf8')+'\n'+require('fs').readFileSync('harness.txt','utf8'));"
+      - name: Vérifier chaque correctif sur profil militaire et dons
+        env:
+          ARM: ${{ matrix.arm }}
+        run: |
+          node --max-old-space-size=4096 runner.cjs "$ARM" 6 24
+          node --max-old-space-size=4096 runner.cjs "$ARM" 4 24
+          node -e "for(const id of [6,4]){const r=require('./results/'+process.env.ARM+'-'+id+'/summary.json');if(r.stage!=='done'||r.valid<1||r.attempts!==24)throw Error('Smoke invalide');const e=Object.keys(r.errors||{}).filter(x=>/not defined|is not a function|Cannot access|Cannot read properties|Unexpected token/.test(x));if(e.length)throw Error(e.join('; '));}"
+  benchmark:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        arm: [v2shards, v2mil, v2all]
+        profile: [6, 0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Exécuter 5000 simulations
+        env:
+          ARM: ${{ matrix.arm }}
+          PROFILE: ${{ matrix.profile }}
+        run: node --max-old-space-size=4096 runner.cjs "$ARM" "$PROFILE" 5000
+      - name: Sauvegarder résultats et checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iq-${{ matrix.arm }}-${{ matrix.profile }}
+          path: results/${{ matrix.arm }}-${{ matrix.profile }}/
+          retention-days: 30
+  summary:
+    needs: benchmark
+    if: always() && needs.benchmark.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-comparatif
+          run-id: 49168965794
+          github-token: ${{ github.token }}
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: iq-comparatif-3-moteurs
+          run-id: 49237363432
+          github-token: ${{ github.token }}
+          path: baseline-aq
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: iq-v2*
+          path: output
+      - run: node aggregate-targeted.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iq-comparatif-6-moteurs
+          path: comparatif-6-moteurs.json
+          retention-days: 30
