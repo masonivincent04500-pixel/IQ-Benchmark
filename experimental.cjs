@@ -1078,7 +1078,11 @@ function jointShardInvest(k,stage=16){
   const rank=(h,c,ls,fee)=>{
    const legacy=dot(sum(h,c,-1))+horizon*dot(sum(future(ls,next),baseFuture,-1))+.15*horizon*dot(sum(stat(ls,p,next,true).prod,stNext.prod,-1))+.00004*(aqIntegral(ls)-aqBefore)-price*fee;
    if(!smart||!fee)return legacy;
-   if(dt<=10&&!donationMode&&h[0]+h[1]+h[2]>0&&ls.length===list.length)return -Infinity;
+   // Late production has value only if it can fund actual actions; don't spend for residual stocks.
+   if(dt<=10&&!donationMode&&h[0]+h[1]+h[2]>0&&ls.length===list.length){
+    const fights=Math.floor(Math.max(0,q.balance-(p.qaReserve||0))/p.combatCost);
+    if(!fights||cash0[0]>=fights*7000&&cash0[1]>=fights*6000)return -Infinity;
+   }
    const after=sum(cash0,sum(h,c,-1)),nowDelta=sum(h,c,-1),futureDelta=sum(future(ls,next),baseFuture,-1);
    const dotS=a=>a.reduce((v,x,j)=>v+x*shadow[j],0);
    const futureSt=stat(ls,p,next,true),free=Math.max(0,area()-stat(ls,p).area);
@@ -1087,7 +1091,9 @@ function jointShardInvest(k,stage=16){
    const recur=harvestCount*discount*dotS(sum(futureSt.prod,stNext.prod,-1));
    const aqGain=ls.reduce((v,o)=>v+B[o.id].qa*Math.max(0,p.hours-Math.max(k*p.interval,o.active*p.interval)),0)-list.reduce((v,o)=>v+B[o.id].qa*Math.max(0,p.hours-Math.max(k*p.interval,o.active*p.interval)),0);
    const reinvest=(smart.reinvest??.8)*unlocked*Math.min(1,dt/72);
-   return dotS(nowDelta)*Math.min(1,dt/36)+discount*dotS(futureDelta)+recur+reinvest+aqGain*.000025-price*fee;
+   const lateFights=dt<=10?Math.floor(Math.max(0,q.balance-(p.qaReserve||0))/p.combatCost):0;
+   const immediate=lateFights?nowDelta.slice(0,2).reduce((v,x,j)=>v+Math.min(Math.max(0,x),Math.max(0,lateFights*[7000,6000][j]-cash0[j]))*shadow[j],0):0;
+   return dotS(nowDelta)*Math.min(1,dt/36)+discount*dotS(futureDelta)+recur+reinvest+aqGain*.000025+immediate-price*fee;
   };
   const canPay=(fee,n=1)=>fee<=allowanceAt(k);
   const eligible=(o,at)=>productive(B[o.id])&&o.active<=at+1e-8&&o.readyAt<=at+1e-8&&o.next>at+1e-8&&canWait(at);
@@ -1788,7 +1794,11 @@ function jointShardInvest(k,stage=16){
   const rank=(h,c,ls,fee)=>{
    const legacy=dot(sum(h,c,-1))+horizon*dot(sum(future(ls,next),baseFuture,-1))+.15*horizon*dot(sum(stat(ls,p,next,true).prod,stNext.prod,-1))+.00004*(aqIntegral(ls)-aqBefore)-price*fee;
    if(!smart||!fee)return legacy;
-   if(dt<=10&&!donationMode&&h[0]+h[1]+h[2]>0&&ls.length===list.length)return -Infinity;
+   // Late production has value only if it can fund actual actions; don't spend for residual stocks.
+   if(dt<=10&&!donationMode&&h[0]+h[1]+h[2]>0&&ls.length===list.length){
+    const fights=Math.floor(Math.max(0,q.balance-(p.qaReserve||0))/p.combatCost);
+    if(!fights||cash0[0]>=fights*7000&&cash0[1]>=fights*6000)return -Infinity;
+   }
    const after=sum(cash0,sum(h,c,-1)),nowDelta=sum(h,c,-1),futureDelta=sum(future(ls,next),baseFuture,-1);
    const dotS=a=>a.reduce((v,x,j)=>v+x*shadow[j],0);
    const futureSt=stat(ls,p,next,true),free=Math.max(0,area()-stat(ls,p).area);
@@ -1797,7 +1807,9 @@ function jointShardInvest(k,stage=16){
    const recur=harvestCount*discount*dotS(sum(futureSt.prod,stNext.prod,-1));
    const aqGain=ls.reduce((v,o)=>v+B[o.id].qa*Math.max(0,p.hours-Math.max(k*p.interval,o.active*p.interval)),0)-list.reduce((v,o)=>v+B[o.id].qa*Math.max(0,p.hours-Math.max(k*p.interval,o.active*p.interval)),0);
    const reinvest=(smart.reinvest??.8)*unlocked*Math.min(1,dt/72);
-   return dotS(nowDelta)*Math.min(1,dt/36)+discount*dotS(futureDelta)+recur+reinvest+aqGain*.000025-price*fee;
+   const lateFights=dt<=10?Math.floor(Math.max(0,q.balance-(p.qaReserve||0))/p.combatCost):0;
+   const immediate=lateFights?nowDelta.slice(0,2).reduce((v,x,j)=>v+Math.min(Math.max(0,x),Math.max(0,lateFights*[7000,6000][j]-cash0[j]))*shadow[j],0):0;
+   return dotS(nowDelta)*Math.min(1,dt/36)+discount*dotS(futureDelta)+recur+reinvest+aqGain*.000025+immediate-price*fee;
   };
   const canPay=(fee,n=1)=>fee<=allowanceAt(k);
   const eligible=(o,at)=>productive(B[o.id])&&o.active<=at+1e-8&&o.readyAt<=at+1e-8&&o.next>at+1e-8&&canWait(at);
