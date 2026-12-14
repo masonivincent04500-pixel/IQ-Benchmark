@@ -70,6 +70,16 @@ return async function runV3(p,seeds,solver,{smoke=false,rounds=5,width=3,seconds
   if(!pack(list,ext,profile,false))return {ok:false,reason:'géométrie initiale'};
   return {ok:true};
  }
+ // Use the very same tactical model as the simulator to estimate the benefit of
+ // decorations. The actual losses, recruitment and AQ balance are replayed, not assumed.
+ function militaryMerit(state){
+  const st=state.stats,base={...p,manualVictory:0,expRatio:1,iqDecorRed:st.red,iqDecorBlue:st.blue};
+  const t=Math.min(p.hours-1,state.clock+24),hours=Math.min(48,p.hours-state.clock),fights=Math.max(0,(p.qaRate+p.bonusAQ+st.qa)*hours/p.combatCost);
+  const score=pp=>{const x=iqManualAdvice(t,pp)[0];return x?x.win-.08*x.loss:0;};
+  const initial=score(base),out={};
+  for(const id of state.decorIds){const b=B[id],after={...base,iqDecorRed:base.iqDecorRed+4*(b.red||0),iqDecorBlue:base.iqDecorBlue+4*(b.blue||0)};out[id]=Math.max(0,(score(after)-initial)*fights/4);}
+  return out;
+ }
  const projection=pr=>[...pr.remove.map(([id,n])=>[id,-n]),...pr.add];
  // On a refused layout, generate a different integer solution with a no-good cut.
  function solveChecked(parent,req,check,openingExt=null){
@@ -80,7 +90,7 @@ return async function runV3(p,seeds,solver,{smoke=false,rounds=5,width=3,seconds
     const z=solver({...req,tasks:[task]})[0];if(!z?.project){if(z?.error)fail(z.error);break;}
     solverFeasible++;
     const pr=z.project;if(!pr.remove.length&&!pr.add.length)break;
-    prechecked++;const test=check(pr);
+    prechecked++;let test;try{test=check(pr);}catch(e){test={ok:false,reason:String(e.message||e)};}
     if(test.ok){z.preflight=test;evaluate(parent,z,openingExt);break;}
     preRejected++;fail('Prévalidation : '+test.reason);
     journal.push({stage:'preflight',t:pr.t,mode:z.mode,project:pr,reason:test.reason});
@@ -129,8 +139,8 @@ return async function runV3(p,seeds,solver,{smoke=false,rounds=5,width=3,seconds
   const parents=archive.slice(0,smoke?1:Math.min(2,width)),before=best.quantum.points;
   for(const entry of parents){
    const rows=snap(entry.r),last=rows.length-1,indices=smoke?[Math.min(4,last)]:[...new Set([1+round%3,4+round%3,7+round%3,10+round%3,13+round%3,Math.max(1,last-3-round%3)].filter(i=>i<=last))];
-   const tasks=indices.flatMap((start,i)=>smoke?[{start,horizon:3,mode:'balanced'}]:[{start,horizon:4+round%3,mode:['economy','balanced','supplies','aq'][(i+round)%4]},{start,horizon:rows.length-start,mode:i%2?'aq':'balanced'}]);
-   for(const start of indices){const live=liveRequest(entry.r,start);if(!live)continue;const req={...request(entry.r,tasks.filter(x=>x.start===start)),rows:live.rows};solveChecked(entry.r,req,live.check);}
+   const tasks=indices.flatMap((start,i)=>smoke?[{start,horizon:3,mode:'balanced'}]:[{start,horizon:4+round%3,mode:['economy','balanced','supplies','aq'][(i+round)%4]},{start,horizon:rows.length-start,mode:i%2?'aq':'balanced',allInteger:false},{start,horizon:Math.min(4,rows.length-start),mode:'military'}]);
+   for(const start of indices){const live=liveRequest(entry.r,start);if(!live)continue;const req={...request(entry.r,tasks.filter(x=>x.start===start)),rows:live.rows,militaryMerit:militaryMerit(live.state)};solveChecked(entry.r,req,live.check);}
    checkpoint();
   }
   notify({stage:'round',round,...progress(),delta:best.quantum.points-before});
