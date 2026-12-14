@@ -1922,8 +1922,20 @@ while(true){currentVisitT=t;if(iqV2Deep&&iqV2Window(basePol,t)){iqV2BeginVisit(t
 // J1 : sélectionner la colonie sur son stock NET prévu après la première récolte,
 // pas sur un objectif permanent de satisfaction. Même moteur de récolte sans plafond.
 let openingLocked=false;
-if(k===0&&!cityEdit&&basePol.openingLegacy){let seeds=[];for(let attempt=0;attempt<360;attempt++){let hs=3+(attempt%18),ps=3+(Math.floor(attempt/18)%18), ids=[],pop=0,used=0,eu=0;for(let i=0;i<hs;i++){let id=rr()<.48?0:rr()<.5?1:2;ids.push(id);pop+=B[id].pop}for(let i=0;i<ps;i++){let id=rr()<.57?9:10;if(used+30>pop)break;ids.push(id);used+=30}let target=pol.growth?(attempt%6===0?2:attempt%6===1?1.41:pol.growth.target):(attempt%5===0?1.42:attempt%5===1?1.02:attempt%5===2?pol.target:2);while(eu<target*pop){let id=rr()<.15?18:rr()<.88?19:20;ids.push(id);eu+=B[id].e}let candidate=ids.map((id,i)=>({...make(id,k),uid:uid+i})),st=stat(candidate,p),cost=candidate.reduce((v,o)=>sum(v,B[o.id].cost),[0,0,0]);if(st.area>area()||st.free<0||!affords(cost))continue;let pw=phaseWeights(p,k,pol);let v=pw[0]*pol.c*Math.log(st.prod[0]/100000)+pw[1]*pol.s*Math.log(st.prod[1]/100000)+pw[2]*pol.a*Math.log(st.prod[2]/100)+p.qaWeight*(pol.qBias||1)*growthFactor(0,pol)*Math.log1p(st.qa/1000)+.1*(area()-st.area)/area()+rr()*.12;seeds.push({candidate,v})}seeds.sort((a,b)=>b.v-a.v);for(let z of seeds){if(pack(z.candidate,ext,p,true)){for(let o of z.candidate.sort((a,b)=>a.id-b.id))buy(o);break}}}
-if(k===0&&!cityEdit&&!basePol.openingLegacy){let seeds=[],seen=new Set(),first=(schedule.find(t=>t>=10+5/3600-1e-8)??p.hours)/p.interval,pw=phaseWeights(p,k,pol);
+// V3: exact integer starting composition, proposed by an external optimizer.
+if(k===0&&!cityEdit&&basePol.v3Opening){
+ const adds=[];let used=new Set();
+ for(const [id,n] of basePol.v3Opening){
+  const b=B[id];if(!b||!['H','P','C'].includes(b.type)||!Number.isInteger(n)||n<1||n>40||used.has(id))throw Error('V3 : composition initiale invalide');
+  used.add(id);for(let j=0;j<n;j++)adds.push({...make(id,k),uid:uid+adds.length});
+ }
+ const cost=adds.reduce((v,o)=>sum(v,B[o.id].cost),[0,0,0]);
+ if(!affords(cost)||stat(adds,p).free<0||stat(adds,p,k,true).free<0||!pack(adds,ext,p,true))throw Error('V3 : composition initiale non réalisable');
+ for(let o of adds.sort((a,b)=>B[b.id].pop-B[a.id].pop))buy({...o,uid});
+ openingLocked=true;ops.push('Plan initial calculé par le solveur V3.');
+}
+if(k===0&&!cityEdit&&!openingLocked&&basePol.openingLegacy){let seeds=[];for(let attempt=0;attempt<360;attempt++){let hs=3+(attempt%18),ps=3+(Math.floor(attempt/18)%18), ids=[],pop=0,used=0,eu=0;for(let i=0;i<hs;i++){let id=rr()<.48?0:rr()<.5?1:2;ids.push(id);pop+=B[id].pop}for(let i=0;i<ps;i++){let id=rr()<.57?9:10;if(used+30>pop)break;ids.push(id);used+=30}let target=pol.growth?(attempt%6===0?2:attempt%6===1?1.41:pol.growth.target):(attempt%5===0?1.42:attempt%5===1?1.02:attempt%5===2?pol.target:2);while(eu<target*pop){let id=rr()<.15?18:rr()<.88?19:20;ids.push(id);eu+=B[id].e}let candidate=ids.map((id,i)=>({...make(id,k),uid:uid+i})),st=stat(candidate,p),cost=candidate.reduce((v,o)=>sum(v,B[o.id].cost),[0,0,0]);if(st.area>area()||st.free<0||!affords(cost))continue;let pw=phaseWeights(p,k,pol);let v=pw[0]*pol.c*Math.log(st.prod[0]/100000)+pw[1]*pol.s*Math.log(st.prod[1]/100000)+pw[2]*pol.a*Math.log(st.prod[2]/100)+p.qaWeight*(pol.qBias||1)*growthFactor(0,pol)*Math.log1p(st.qa/1000)+.1*(area()-st.area)/area()+rr()*.12;seeds.push({candidate,v})}seeds.sort((a,b)=>b.v-a.v);for(let z of seeds){if(pack(z.candidate,ext,p,true)){for(let o of z.candidate.sort((a,b)=>a.id-b.id))buy(o);break}}}
+if(k===0&&!cityEdit&&!openingLocked&&!basePol.openingLegacy){let seeds=[],seen=new Set(),first=(schedule.find(t=>t>=10+5/3600-1e-8)??p.hours)/p.interval,pw=phaseWeights(p,k,pol);
  const ratios=[.81,1.02,1.21,1.28,1.41,1.65,2];
  const norm=[100000,100000,100],ow=[Math.max(.5,pw[0]*pol.c),Math.max(.5,pw[1]*pol.s),Math.max(.5,pw[2]*pol.a)];
  const utility=v=>v.reduce((z,x,i)=>z+ow[i]*Math.log1p(Math.max(0,x)/norm[i]),0);
