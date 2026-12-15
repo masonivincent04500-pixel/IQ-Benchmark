@@ -1,0 +1,8 @@
+'use strict';
+const fs=require('node:fs');
+const publicOld=[5400,6000,6740,8240,6500,5950,6960,6400,12540,14880,14170,5890,6820,7530,11820,9450,8430,10660,16080,14680,20620];
+const adaptiveOld=[5670,6100,7080,8250,6500,5950,6970,6550,12540,14980,14130,5890,7000,7510,11930,9430,8540,10770,16420,14960,20880];
+const rows=JSON.parse(fs.readFileSync('profiles.json','utf8')).map(p=>{const base={id:p.id,profile:p.name,publicHistorical:publicOld[p.id],adaptiveHistorical:adaptiveOld[p.id]};try{const x=JSON.parse(fs.readFileSync('output/iq-beta20-'+p.id+'/summary.json','utf8'));if(x.complete!==true||x.attempts!==5000||x.economicAudit?.issues?.length||x.economicAudit?.partial?.length||!Number.isFinite(x.points))throw Error('Résultat non certifié');return {...base,complete:true,points:x.points,attempts:x.attempts,valid:x.valid,rejected:x.rejected,deltaPublic:x.points-base.publicHistorical,deltaAdaptive:x.points-base.adaptiveHistorical};}catch(e){let progress=null;try{progress=JSON.parse(fs.readFileSync('output/iq-beta20-'+p.id+'/progress.json','utf8'));}catch(_){}return {...base,complete:false,error:e.message,progress};}});
+const ok=rows.filter(x=>x.complete),sum=k=>ok.reduce((n,x)=>n+x[k],0);
+const out={completed:ok.length,expected:21,attempts:sum('attempts'),points:sum('points'),deltaPublic:sum('deltaPublic'),deltaAdaptive:sum('deltaAdaptive'),note:'Références historiques provenant des campagnes antérieures aux derniers correctifs économiques. Les nouvelles recherches ne sont pas amorcées avec leurs politiques gagnantes.',rows};
+fs.writeFileSync('comparatif-beta20.json',JSON.stringify(out,null,2));console.log(JSON.stringify(out,null,2));if(ok.length!==21)process.exitCode=1;
