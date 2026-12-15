@@ -1,0 +1,64 @@
+name: IQ BÊTA 2.0 — 105000 simulations
+on:
+  push:
+    branches: [benchmark-beta-2-0]
+    paths: ['.github/workflows/benchmark-beta20.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          node --check beta-2-0.cjs
+          node --check benchmark-beta20-runner.cjs
+          node --max-old-space-size=4096 benchmark-beta20-runner.cjs 6 48
+          node --max-old-space-size=4096 benchmark-beta20-runner.cjs 4 24
+  benchmark:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        profile: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Simuler 5000 parcours
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: node --max-old-space-size=4096 benchmark-beta20-runner.cjs "$PROFILE" 5000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iq-beta20-${{ matrix.profile }}
+          path: results/beta20-${{ matrix.profile }}/
+          retention-days: 30
+  summary:
+    needs: benchmark
+    if: always() && needs.benchmark.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: iq-beta20-*
+          path: output
+      - name: Comparatif avec les résultats historiques
+        run: node aggregate-beta20.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iq-comparatif-beta20
+          path: comparatif-beta20.json
+          retention-days: 30
